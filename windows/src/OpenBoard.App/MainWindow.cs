@@ -84,6 +84,7 @@ public sealed class MainWindow : Window
     }
     internal void AttachImage() => EnsureTaskPanel().AttachImageAsync();
     internal void AttachFiles() => EnsureTaskPanel().AttachFilesAsync();
+    internal void FocusSubtask() => EnsureTaskPanel().FocusSubtask();
     private HomeView? home;
     private HomeView EnsureHome() => home ??= new HomeView(this);
     private ProjectView? projectView;
