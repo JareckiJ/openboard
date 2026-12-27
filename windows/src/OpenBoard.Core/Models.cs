@@ -210,6 +210,7 @@ public sealed record TaskItem
         && ArchivedAt == other.ArchivedAt
         && Agent == other.Agent
         && AgentSession == other.AgentSession
+        && ParentId == other.ParentId
         && (LabelIds is null ? other.LabelIds is null : other.LabelIds is not null && LabelIds.SequenceEqual(other.LabelIds));
 }
 
