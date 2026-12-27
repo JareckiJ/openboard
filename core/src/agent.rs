@@ -71,7 +71,7 @@ pub const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "next_task",
-        description: "Return the top open work item in To Do, ordered by priority (urgent first), earliest due date, and board position. Pass project to limit to one project, or omit to pick across all projects.",
+        description: "Return the top open work item in To Do, ordered by priority (urgent first), earliest due date, and board position. Items blocked by an unfinished one are skipped. Pass project to limit to one project, or omit to pick across all projects.",
         schema: || {
             json!({
                 "type": "object",
@@ -1316,8 +1316,13 @@ fn next_task(store: &ProjectStore, args: &Args) -> Result<Value, CoreError> {
         }
         let todo_lane_ids: Vec<&str> =
             context.lanes.iter().filter(|lane| lane.status == TaskStatus::Todo).map(|lane| lane.id.as_str()).collect();
+        let blocked_ids: HashSet<String> =
+            store.blocked_task_ids(Some(context.project.id.clone()))?.into_iter().collect();
         for task in store.tasks(context.project.id.clone())? {
             if task.archived_at.is_some() || !todo_lane_ids.contains(&task.lane_id.as_str()) {
+                continue;
+            }
+            if blocked_ids.contains(&task.id) {
                 continue;
             }
             if let Some(ref id) = label_id
@@ -3006,6 +3011,33 @@ mod tests {
         // CLI parses `openboard next WEB --label Bug`
         let parsed = parse_command(&["next".into(), "WEB".into(), "--label".into(), "Bug".into()]).unwrap();
         assert_eq!(parsed, Command::Tool("next_task", json!({ "project": "WEB", "label": "Bug" })));
+    }
+
+    #[test]
+    fn next_task_skips_blocked_items() {
+        let store = ProjectStore::open(":memory:".into()).unwrap();
+        store.create_project("Web".into()).unwrap();
+        for (title, priority) in [("Blocker", "low"), ("Blocked", "high")] {
+            call(
+                &store,
+                "create_task",
+                &json!({ "project": "WEB", "title": title, "status": "todo", "priority": priority }),
+            )
+            .unwrap();
+        }
+        call(&store, "link_task", &json!({ "id": "WEB-1", "kind": "blocks", "target": "WEB-2" })).unwrap();
+
+        // The blocker comes first, although its priority is lower
+        assert_eq!(call(&store, "next_task", &json!({ "project": "WEB" })).unwrap()["title"], "Blocker");
+        assert_eq!(call(&store, "next_task", &json!({})).unwrap()["title"], "Blocker");
+
+        // Nothing to suggest while the blocker is being worked on
+        call(&store, "update_task", &json!({ "id": "WEB-1", "status": "doing" })).unwrap();
+        assert_eq!(call(&store, "next_task", &json!({ "project": "WEB" })).unwrap(), Value::Null);
+
+        // Finishing the blocker frees the other one
+        call(&store, "update_task", &json!({ "id": "WEB-1", "status": "done" })).unwrap();
+        assert_eq!(call(&store, "next_task", &json!({ "project": "WEB" })).unwrap()["title"], "Blocked");
     }
 
     #[test]
