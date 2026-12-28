@@ -60,7 +60,9 @@ pub fn build(app: &A) {
     bar.append(&handle);
 
     let a = app.clone();
-    bar.append(&row(&ui::icon("compose"), tr!("New work item"), "Ctrl N", false, move || dialogs::new_task(&a, None)));
+    bar.append(&row(&ui::icon("compose"), tr!("New work item" as "sidebar"), "Ctrl N", false, move || {
+        dialogs::new_task(&a, None)
+    }));
     let a = app.clone();
     bar.append(&row(&ui::icon("search"), tr!("Search"), "Ctrl K", false, move || dialogs::palette(&a)));
 

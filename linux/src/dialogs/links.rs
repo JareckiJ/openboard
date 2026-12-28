@@ -1,6 +1,6 @@
 //! Manage dependencies separately from the agent's own session state.
 use super::modal;
-use crate::l10n::tr;
+use crate::l10n::{Lang, lang, tr};
 use crate::{A, ui};
 use gtk::prelude::*;
 use gtk4 as gtk;
@@ -104,7 +104,10 @@ fn dialog(app: &A, id: &str) -> Result<()> {
             LinkKind::Evidence => names()[3],
         };
         let label = ui::lbl(relation, "dim");
-        label.set_width_chars(11);
+        label.set_width_chars(match lang() {
+            Lang::English => 11,
+            Lang::Portuguese => 13,
+        });
         row.append(&label);
         if let Some(reference) = link.target_ref {
             let text = ui::wrapped(&reference, "", 30);
