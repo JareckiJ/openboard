@@ -7,6 +7,7 @@
 mod assets;
 mod dialogs;
 mod icons;
+mod l10n;
 mod markdown;
 mod pages;
 mod panel;
@@ -27,6 +28,8 @@ use openboard_core::{
     CoreError, Lane, Module, Pin, PinKind, Priority, Project, ProjectStore, SwimlaneMove, TaskItem, TaskKind,
     TaskLabel, TaskStatus,
 };
+
+use crate::l10n::tr;
 
 #[derive(Clone, Copy, PartialEq, Default)]
 pub enum View {
@@ -518,7 +521,7 @@ fn startup_error(application: &gtk::Application, path: &str, error: &str) {
     body.set_margin_bottom(24);
     body.set_margin_start(24);
     body.set_margin_end(24);
-    let title = gtk::Label::builder().label("Can’t open your data").xalign(0.0).build();
+    let title = gtk::Label::builder().label(tr!("Can’t open your data")).xalign(0.0).build();
     title.add_css_class("title-2");
     body.append(&title);
     let scroll = gtk::ScrolledWindow::builder()
@@ -538,7 +541,7 @@ fn startup_error(application: &gtk::Application, path: &str, error: &str) {
     body.append(&scroll);
     let actions = ui::hbox(8);
     actions.set_halign(gtk::Align::End);
-    let quit = gtk::Button::with_label("Quit");
+    let quit = gtk::Button::with_label(tr!("Quit"));
     let weak = window.downgrade();
     quit.connect_clicked(move |_| {
         if let Some(window) = weak.upgrade() {
@@ -546,7 +549,7 @@ fn startup_error(application: &gtk::Application, path: &str, error: &str) {
         }
     });
     actions.append(&quit);
-    let retry = gtk::Button::with_label("Retry");
+    let retry = gtk::Button::with_label(tr!("Retry"));
     retry.add_css_class("suggested-action");
     let weak = window.downgrade();
     retry.connect_clicked(move |_| {
@@ -755,6 +758,7 @@ fn main() -> glib::ExitCode {
         // Safe here: the first thing the process does, before GTK or any thread starts.
         unsafe { std::env::set_var("GSK_RENDERER", "cairo") };
     }
+    l10n::init();
     assets::load_font();
     // Every window, dialogs too, carries the app id, so the desktop file and window rules match.
     glib::set_prgname(Some("io.github.igorsyrbu.OpenBoard"));

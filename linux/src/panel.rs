@@ -7,6 +7,7 @@ use gtk::{gdk, gio, glib};
 use gtk4 as gtk;
 use openboard_core::{AgentSession, Attachment, Lane, Module, OutsideLink, TaskItem, TaskLabel};
 
+use crate::l10n::{Lang, lang};
 use crate::ui::{self, Glyph, Rgb};
 use crate::{A, dialogs};
 
@@ -63,7 +64,7 @@ fn format_size(bytes: i64) -> String {
     let bytes = bytes.max(0) as u64;
     const KB: f64 = 1024.0;
     const MB: f64 = 1024.0 * 1024.0;
-    if bytes < 1024 {
+    let text = if bytes < 1024 {
         format!("{bytes} B")
     } else if (bytes as f64) < MB {
         let kb = bytes as f64 / KB;
@@ -71,6 +72,10 @@ fn format_size(bytes: i64) -> String {
     } else {
         let mb = bytes as f64 / MB;
         if mb < 10.0 { format!("{mb:.1} MB") } else { format!("{mb:.0} MB") }
+    };
+    match lang() {
+        Lang::English => text,
+        Lang::Portuguese => text.replace('.', ","),
     }
 }
 
@@ -864,6 +869,7 @@ pub fn build(app: &A) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::l10n::tests::in_portuguese;
 
     #[test]
     fn due_actions_clear_set_today_or_take_the_calendar_day() {
@@ -884,5 +890,6 @@ mod tests {
         assert_eq!(format_size(10 * 1024), "10 KB");
         assert_eq!(format_size(1024 * 1024), "1.0 MB");
         assert_eq!(format_size(100 * 1024 * 1024), "100 MB");
+        assert_eq!(in_portuguese(|| [1536, 10 * 1024].map(format_size)), ["1,5 KB", "10 KB"]);
     }
 }
