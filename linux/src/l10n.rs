@@ -342,6 +342,11 @@ const PT_BR: &[(&str, &str)] = &[
     // History
     ("Created", "Criado"),
     ("Restored", "Restaurado"),
+    ("Deleted", "Excluído"),
+    ("Number", "Número"),
+    ("blocks", "bloqueia"),
+    ("relates", "relacionado a"),
+    ("evidence", "evidência"),
     ("Cycle", "Ciclo"),
     ("Commit ID", "ID do commit"),
     ("Commit date", "Data do commit"),

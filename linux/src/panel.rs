@@ -438,6 +438,8 @@ fn history_field(field: &str) -> String {
         "agent" => tr!("Agent"),
         "archived" => tr!("Archived" as "item"),
         "restored" => tr!("Restored"),
+        "deleted" => tr!("Deleted"),
+        "number" => tr!("Number"),
         _ => {
             let mut shown = field.to_string();
             if let Some(first) = shown.get_mut(..1) {
@@ -450,8 +452,8 @@ fn history_field(field: &str) -> String {
 }
 
 /// How History shows a value: only the app's own words are translated, never what someone typed.
-fn history_value<'a>(field: &str, value: &'a str) -> &'a str {
-    match (field, value) {
+fn history_value(field: &str, value: &str) -> String {
+    let known = match (field, value) {
         ("type", "Task") => tr!("Task"),
         ("type", "Feature") => tr!("Feature"),
         ("type", "Improvement") => tr!("Improvement"),
@@ -461,8 +463,35 @@ fn history_value<'a>(field: &str, value: &'a str) -> &'a str {
         ("priority", "Medium") => tr!("Medium"),
         ("priority", "Low") => tr!("Low"),
         ("priority", "No priority") => tr!("No priority"),
+        ("agent", _) => return history_agent(value),
+        ("links", _) => return history_link(value),
         _ => value,
-    }
+    };
+    known.to_string()
+}
+
+/// Who held the item, stored like `claude · Working`.
+fn history_agent(value: &str) -> String {
+    let Some((agent, state)) = value.rsplit_once(" · ") else { return value.to_string() };
+    let state = match state {
+        "Working" => tr!("Working"),
+        "Blocked" => tr!("Blocked"),
+        "Idle" => tr!("Idle"),
+        other => other,
+    };
+    format!("{agent} · {state}")
+}
+
+/// A link, stored like `blocks WEB-2`.
+fn history_link(value: &str) -> String {
+    let Some((relation, target)) = value.split_once(' ') else { return value.to_string() };
+    let relation = match relation {
+        "blocks" => tr!("blocks"),
+        "relates" => tr!("relates"),
+        "evidence" => tr!("evidence"),
+        other => other,
+    };
+    format!("{relation} {target}")
 }
 
 /// A button under the due date calendar.
@@ -715,7 +744,7 @@ pub fn build(app: &A) {
             let old = history_value(&change.field, &change.old_value);
             let new = history_value(&change.field, &change.new_value);
             let text = match (old.is_empty(), new.is_empty()) {
-                (true, _) => new.to_string(),
+                (true, _) => new,
                 (false, true) => tr!("{0} removed", old),
                 (false, false) => format!("{old} → {new}"),
             };
@@ -933,15 +962,27 @@ mod tests {
 
     #[test]
     fn history_names_known_fields_and_keeps_unknown_ones() {
-        let english = ["Created", "Due date", "Commit ID", "Outside link", "Estimate", ""];
-        let fields = ["created", "due date", "commit ID", "outside link", "estimate", ""];
+        let english = ["Created", "Deleted", "Number", "Due date", "Commit ID", "Outside link", "Estimate", ""];
+        let fields = ["created", "deleted", "number", "due date", "commit ID", "outside link", "estimate", ""];
         assert_eq!(fields.map(history_field), english);
+        for (field, value) in [("agent", "claude · Working"), ("links", "blocks WEB-2"), ("links", "evidence a b")] {
+            assert_eq!(history_value(field, value), value);
+        }
         in_portuguese(|| {
-            let portuguese = ["Criado", "Data de entrega", "ID do commit", "Vínculo externo", "Estimate", ""];
+            let portuguese =
+                ["Criado", "Excluído", "Número", "Data de entrega", "ID do commit", "Vínculo externo", "Estimate", ""];
             assert_eq!(fields.map(history_field), portuguese);
             assert_eq!(history_value("priority", "High"), "Alta");
             assert_eq!(history_value("type", "Bug"), "Bug");
             assert_eq!(history_value("type", "Task"), "Tarefa");
+            assert_eq!(history_value("agent", "a · b · Working"), "a · b · Trabalhando");
+            assert_eq!(history_value("agent", "claude · Blocked"), "claude · Bloqueado");
+            assert_eq!(history_value("agent", "claude · Idle"), "claude · Ocioso");
+            assert_eq!(history_value("agent", "Working"), "Working");
+            assert_eq!(history_value("links", "blocks WEB-2"), "bloqueia WEB-2");
+            assert_eq!(history_value("links", "relates WEB-2"), "relacionado a WEB-2");
+            assert_eq!(history_value("links", "evidence blocks · Idle"), "evidência blocks · Idle");
+            assert_eq!(history_value("links", "blocks"), "blocks");
             // The same words typed by the user, and values we don't know, stay as they are.
             assert_eq!(history_value("title", "High"), "High");
             assert_eq!(history_value("priority", "Someday"), "Someday");
