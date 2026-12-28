@@ -58,25 +58,13 @@ macro_rules! tr {
 }
 pub(crate) use tr;
 
-/// A count with its noun: `plural!(count, "{0} project", "{0} projects")`.
+/// A count with its noun, singular only for 1: `plural!(count, "{0} project", "{0} projects")`.
 macro_rules! plural {
     ($count:expr, $one:literal, $other:literal) => {
-        if $crate::l10n::is_one($count as usize) {
-            $crate::l10n::tr!($one, $count)
-        } else {
-            $crate::l10n::tr!($other, $count)
-        }
+        if $count == 1 { $crate::l10n::tr!($one, $count) } else { $crate::l10n::tr!($other, $count) }
     };
 }
 pub(crate) use plural;
-
-/// Whether a count takes the singular: 1 in English, 0 and 1 in Portuguese.
-pub fn is_one(count: usize) -> bool {
-    match lang() {
-        Lang::English => count == 1,
-        Lang::Portuguese => count <= 1,
-    }
-}
 
 pub fn pick(english: &'static str, index: usize) -> &'static str {
     match lang() {
@@ -564,7 +552,7 @@ pub mod tests {
         assert_eq!([0, 1, 2].map(shown), ["0 work items", "1 work item", "2 work items"]);
         assert_eq!(
             in_portuguese(|| [0, 1, 2].map(shown)),
-            ["0 item de trabalho", "1 item de trabalho", "2 itens de trabalho"]
+            ["0 itens de trabalho", "1 item de trabalho", "2 itens de trabalho"]
         );
     }
 
