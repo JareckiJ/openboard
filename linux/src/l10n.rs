@@ -354,6 +354,7 @@ const PT_BR: &[(&str, &str)] = &[
     // Notes editor
     ("Copy code", "Copiar código"),
     ("Copy the code block at the cursor (Ctrl+Shift+C)", "Copiar o bloco de código no cursor (Ctrl+Shift+C)"),
+    ("Ctrl+click a link to open it", "Ctrl+clique em um link para abrir"),
     // Project form and menu
     ("Create a project first.", "Crie um projeto primeiro."),
     ("Project settings", "Configurações do projeto"),
