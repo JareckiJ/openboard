@@ -568,6 +568,9 @@ pub mod tests {
                 found
             };
             assert_eq!(holes(english), holes(portuguese), "{key}");
+            let values = vec![&"" as &dyn Display; placeholders(english)];
+            fill(english, &values);
+            fill(portuguese, &values);
             assert_eq!(english.ends_with('…'), portuguese.ends_with('…'), "{key}");
             assert!(!portuguese.is_empty(), "{key}");
             assert!(PT_BR[..at].iter().all(|(other, _)| other != key), "{key} is there twice");
