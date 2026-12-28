@@ -1046,7 +1046,7 @@
     <value>Liberar</value>
   </data>
   <data name="Panel_ReleaseTip" xml:space="preserve">
-    <value>Retirar de {0} para que outro agente possa assumir</value>
+    <value>Retirar de {0} para que outro agente possa assumi-lo</value>
   </data>
   <data name="Panel_ManageLabels" xml:space="preserve">
     <value>Gerenciar etiquetas…</value>
