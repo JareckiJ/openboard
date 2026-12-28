@@ -22,14 +22,14 @@ in any app; every ❌ below is an absent feature, not a broken one.
 
 ## Summary
 
-Counts generated mechanically from the tables below (128 feature rows; a cell's first
+Counts generated mechanically from the tables below (129 feature rows; a cell's first
 symbol decides it, so "❌ GUI · ✅ CLI" counts as ❌).
 
 | Platform | ✅ Full | ◐ Partial | ❌ Missing in GUI | Rows |
 |---|---|---|---|---|
-| macOS | 104 | 11 | 13 | 128 |
-| Windows | 96 | 21 | 11 | 128 |
-| Linux | 41 | 52 | 35 | 128 |
+| macOS | 104 | 11 | 14 | 129 |
+| Windows | 96 | 21 | 12 | 129 |
+| Linux | 41 | 53 | 35 | 129 |
 
 Headline gaps:
 
@@ -197,6 +197,7 @@ Headline gaps:
 | Per-project theme editor (≤3 colors, Auto/Light/Dark, intensity, grain) | ✅ Arc-style dot field, live preview, saves on close | ✅ same editor; swatch pages unlabelled | ✅ same editor incl. live preview |
 | Theme tint scope (window+sidebar / sidebar only / off) | ✅ | ✅ | ❌ no setting; theme always tints window, sidebar, and page |
 | App icon picker, 10 styles × light/dark look | ✅ live Dock icon; Finder icon updates at next build | ✅ live window icon and matching Start Menu and taskbar shortcuts | ◐ name-only dropdown, no thumbnails; writes hicolor PNG |
+| Window text in other languages | ❌ English only | ❌ English only; `Resources/` has Arabic, Spanish, and Simplified Chinese text that nothing loads yet | ◐ Brazilian Portuguese when the system language is Portuguese; no language setting; the core's error messages and emoji search words stay English |
 | Open at launch (Home or last project) | ✅ | ✅ | ◐ last project restored; no setting |
 | Settings storage | ✅ UserDefaults | ✅ `settings.json` beside the store | ✅ key=value file in XDG config |
 
