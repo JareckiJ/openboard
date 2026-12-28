@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use gtk::prelude::*;
-use gtk::{gdk, gio};
+use gtk::{gdk, gio, glib};
 use gtk4 as gtk;
 use openboard_core::{AgentSession, Attachment, Lane, Module, OutsideLink, TaskItem, TaskLabel};
 
@@ -411,6 +411,25 @@ fn dropdown(options: &[&str], selected: usize, f: impl Fn(usize) + 'static) -> g
     menu
 }
 
+/// A button under the due date calendar.
+#[derive(Clone, Copy)]
+enum DueAction {
+    Clear,
+    Today,
+    Apply,
+}
+
+impl DueAction {
+    /// The due date the button sets; `picked` is the calendar's day.
+    fn date(self, picked: &glib::DateTime) -> Option<String> {
+        match self {
+            DueAction::Clear => None,
+            DueAction::Today => Some(ui::today()),
+            DueAction::Apply => Some(picked.format("%Y-%m-%d").unwrap().to_string()),
+        }
+    }
+}
+
 fn history_source(actor: &str, outcome: &str) -> String {
     let result = match outcome {
         "applied" => "synced",
@@ -436,7 +455,7 @@ fn web_url(url: &str) -> bool {
     if url.chars().any(|c| c.is_control() || c.is_whitespace()) {
         return false;
     }
-    gtk::glib::Uri::parse(url, gtk::glib::UriFlags::NONE).is_ok_and(|uri| {
+    glib::Uri::parse(url, glib::UriFlags::NONE).is_ok_and(|uri| {
         matches!(uri.scheme().as_str(), "http" | "https") && uri.host().is_some_and(|host| !host.is_empty())
     })
 }
@@ -764,14 +783,10 @@ pub fn build(app: &A) {
             }
         });
         let actions = ui::hbox(6);
-        for label in ["Clear", "Today", "Apply"] {
+        for (label, action) in [("Clear", DueAction::Clear), ("Today", DueAction::Today), ("Apply", DueAction::Apply)] {
             let (a, tid, grid, popup) = (app.clone(), id.clone(), calendar.clone(), pop.downgrade());
             actions.append(&ui::text_button(label, "pill", move || {
-                let date = match label {
-                    "Clear" => None,
-                    "Today" => Some(ui::today()),
-                    _ => Some(grid.date().format("%Y-%m-%d").unwrap().to_string()),
-                };
+                let date = action.date(&grid.date());
                 if let Some(pop) = popup.upgrade() {
                     pop.popdown();
                 }
@@ -848,7 +863,15 @@ pub fn build(app: &A) {
 
 #[cfg(test)]
 mod tests {
-    use super::format_size;
+    use super::*;
+
+    #[test]
+    fn due_actions_clear_set_today_or_take_the_calendar_day() {
+        let picked = ui::parse_day("2026-12-28").unwrap();
+        assert_eq!(DueAction::Clear.date(&picked), None);
+        assert_eq!(DueAction::Today.date(&picked), Some(ui::today()));
+        assert_eq!(DueAction::Apply.date(&picked).as_deref(), Some("2026-12-28"));
+    }
 
     #[test]
     fn formats_attachment_sizes() {
