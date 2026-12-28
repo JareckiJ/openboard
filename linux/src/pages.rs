@@ -541,7 +541,7 @@ fn filter_menu(app: &A, s: &State) -> gtk::MenuButton {
     list.append(&clear);
 
     // A project can have many labels; keep the menu scrollable so it still fits on screen.
-    let max_height = (app.win.height().max(800) * 7 / 10).clamp(360, 640);
+    let max_height = (app.win.height() * 7 / 10).clamp(360, 640);
     let scroller = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .vscrollbar_policy(gtk::PolicyType::Automatic)
