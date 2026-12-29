@@ -374,7 +374,7 @@ public sealed class ProjectView
             clear.Click += (_, _) => Model.ModuleFilter = null;
             var scopeRow = Ui.Columns("*,auto,auto",
                 crumbs,
-                Parts.Chip(Ui.Icon("", 11, Ui.TextSecondary), scoped.Name).Id("scope-chip").Margin(6, 0, 0, 0),
+                Parts.Chip(Parts.ModuleIcon(11, Ui.TextSecondary), scoped.Name).Id("scope-chip").Margin(6, 0, 0, 0),
                 clear.Margin(4, 0, 0, 0));
             scopeRow.VerticalAlignment = VerticalAlignment.Center;
             header.Children.Add(scopeRow);
@@ -534,7 +534,7 @@ public sealed class ProjectView
     {
         var enabled = Model.Modules.Count > 0;
         var active = Model.ModuleFilter is not null;
-        var button = FilterButton(L10n.Get("Parts_Module"), "\uE7B8", "module", active, enabled);
+        var button = FilterButton(L10n.Get("Parts_Module"), "\uE7B8", "module", active, enabled, brush => Parts.ModuleIcon(13, brush));
         if (!enabled) return button;
 
         var flyout = FilterFlyout();
@@ -578,12 +578,14 @@ public sealed class ProjectView
         return button;
     }
 
-    private static Button FilterButton(string title, string glyph, string id, bool active, bool enabled)
+    private static Button FilterButton(string title, string glyph, string id, bool active, bool enabled,
+        Func<Brush, FrameworkElement>? icon = null)
     {
-        var icon = Ui.Icon(glyph, 13, active ? Ui.Accent : (enabled ? Ui.TextPrimary : Ui.TextTertiary));
+        var brush = active ? Ui.Accent : (enabled ? Ui.TextPrimary : Ui.TextTertiary);
+        var content = icon is null ? Ui.Icon(glyph, 13, brush) : icon(brush);
         return new Button
         {
-            Content = icon,
+            Content = content,
             Padding = new Thickness(8, 5, 8, 5),
             MinWidth = 30,
             MinHeight = 26,
@@ -886,7 +888,7 @@ public sealed class ProjectView
         {
             var progress = Parts.Progress(Model.TasksInModule(module));
             rows.Children.Add(OverviewLink(Ui.Columns("auto,*,auto",
-                Ui.Icon("", 15, Ui.TextSecondary).Margin(0, 0, 10, 0),
+                Parts.ModuleIcon(15, Ui.TextSecondary).Margin(0, 0, 10, 0),
                 Ui.Text(module.Name, 14, wrap: true),
                 Ui.Caption(L10n.Ltr($"{progress.Done}/{progress.Total}"), Ui.TextSecondary)),
                 $"progress-{module.Name}", $"{module.Name}, {L10n.Format("Project_CompleteRatio", progress.Done, progress.Total)}",
@@ -1300,7 +1302,7 @@ public sealed class ProjectView
     {
         if (Model.Modules.Count == 0)
         {
-            return Ui.Unavailable("", L10n.Get("Project_NoModulesTitle"), L10n.Get("Project_NoModulesMessage"),
+            return Ui.Unavailable(Parts.ModuleIcon(40, Ui.TextTertiary), L10n.Get("Project_NoModulesTitle"), L10n.Get("Project_NoModulesMessage"),
                 Ui.Button(L10n.Get("Project_NewModule"), () => Model.IsCreatingModule = true, accent: true)).Margin(0, 80, 0, 0);
         }
         var grid = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 300, ItemHeight = 220, Margin = new Thickness(24) };
@@ -1314,7 +1316,7 @@ public sealed class ProjectView
             view.HorizontalAlignment = HorizontalAlignment.Stretch;
             view.Id($"module-view-{module.Name}");
             var card = Ui.Card(Ui.Column(10,
-                Ui.Columns("auto,*,auto", Ui.Icon("", 16, Ui.TextSecondary).Margin(0, 0, 8, 0), Ui.BodyStrong(module.Name), more),
+                Ui.Columns("auto,*,auto", Parts.ModuleIcon(16, Ui.TextSecondary).Margin(0, 0, 8, 0), Ui.BodyStrong(module.Name), more),
                 Ui.Text(module.Description.Length == 0 ? L10n.Get("Project_NoDescription") : module.Description, 13, null, Ui.TextSecondary, wrap: true).Height(38),
                 Parts.ProgressBar(progress.Fraction, Ui.Accent),
                 Ui.Columns("*,auto", Ui.Caption(L10n.Format("Project_DoneRatio", L10n.Number(progress.Done), L10n.Number(progress.Total))), Ui.Text(progress.Percent, 12, FontWeights.SemiBold)),
