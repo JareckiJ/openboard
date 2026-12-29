@@ -12,12 +12,14 @@ mod es;
 mod pt_br;
 mod uk;
 mod vi;
+mod zh_hans;
 
 /// In the order of `TABLES`, after English.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Lang {
     English,
     Arabic,
+    Chinese,
     Portuguese,
     Spanish,
     Ukrainian,
@@ -26,7 +28,7 @@ pub enum Lang {
 
 type Table = &'static [(&'static str, &'static str)];
 
-const TABLES: [Table; 5] = [ar::AR, pt_br::PT_BR, es::ES, uk::UK, vi::VI];
+const TABLES: [Table; 6] = [ar::AR, zh_hans::ZH_HANS, pt_br::PT_BR, es::ES, uk::UK, vi::VI];
 
 /// Where a text is in each of `TABLES`.
 pub type Places = [usize; TABLES.len()];
@@ -39,6 +41,7 @@ pub const LANGUAGES: [(Lang, &str, &str); TABLES.len() + 1] = [
     (Lang::Vietnamese, "vi", "Tiếng Việt"),
     (Lang::Ukrainian, "uk", "Українська"),
     (Lang::Arabic, "ar", "العربية"),
+    (Lang::Chinese, "zh_CN", "简体中文"),
 ];
 
 /// The place in `LANGUAGES` of the one shown; English until `choose`.
@@ -90,6 +93,11 @@ fn detect<'a>(names: impl IntoIterator<Item = &'a str>) -> Lang {
             Some("vi") => Some(Lang::Vietnamese),
             Some("ar") => Some(Lang::Arabic),
             Some("es") => Some(Lang::Spanish),
+            // Traditional Chinese readers get English rather than the simplified script, as on Windows.
+            Some("zh") if ["zh_TW", "zh_HK", "zh_MO"].iter().any(|region| name.starts_with(region)) => {
+                Some(Lang::English)
+            }
+            Some("zh") => Some(Lang::Chinese),
             Some("en" | "C") => Some(Lang::English),
             _ => None,
         })
@@ -241,6 +249,8 @@ pub mod tests {
         assert_eq!(of(&["vi_VN.UTF-8", "vi_VN", "vi", "C"]), Lang::Vietnamese);
         assert_eq!(of(&["it_IT", "vi_VN", "pt_BR", "C"]), Lang::Vietnamese);
         assert_eq!(of(&["uk_UA.UTF-8", "uk_UA", "uk", "C"]), Lang::Ukrainian);
+        assert_eq!(of(&["zh_CN.UTF-8", "zh_CN", "zh", "C"]), Lang::Chinese);
+        assert_eq!(of(&["zh_TW.UTF-8", "zh_TW", "zh", "C"]), Lang::English);
         assert_eq!(of(&["en_US.UTF-8", "en", "pt_BR", "C"]), Lang::English);
         assert_eq!(of(&["C", "pt"]), Lang::English);
         assert_eq!(of(&["nl_NL", "ptx"]), Lang::English);
