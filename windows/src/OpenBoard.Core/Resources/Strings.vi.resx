@@ -490,7 +490,7 @@
     <value>Đi tới dự án</value>
   </data>
   <data name="Cmd_NewWorkItem" xml:space="preserve">
-    <value>Hạng hạng mục công việc mới…</value>
+    <value>Hạng mục công việc mới…</value>
   </data>
   <data name="Cmd_NewProject" xml:space="preserve">
     <value>Dự án mới…</value>
@@ -1090,7 +1090,7 @@
     <value>Trong {0}</value>
   </data>
   <data name="Sheet_NewWorkItem" xml:space="preserve">
-    <value>Hạng hạng mục công việc mới</value>
+    <value>Hạng mục công việc mới</value>
   </data>
   <data name="Sheet_DescriptionPlaceholder" xml:space="preserve">
     <value>Thêm mô tả…</value>
@@ -1207,7 +1207,7 @@
     <value>Chọn một hạng mục công việc</value>
   </data>
   <data name="Dialog_EvidencePlaceholder" xml:space="preserve">
-    <value>https://… hoặc C:\\đường\\dẫn\\đến\\tệp</value>
+    <value>https://… hoặc C:\đường\dẫn\đến\tệp</value>
   </data>
   <data name="Transfer_ImportQuestionTitle" xml:space="preserve">
     <value>Nhập «{0}»?</value>
