@@ -41,7 +41,7 @@ public class LocalizationTests : IDisposable
         var english = L10n.ReadResourceSet(CultureInfo.InvariantCulture);
         Assert.NotEmpty(english);
 
-        foreach (var tag in new[] { "ar", "es", "zh-Hans", "pt-BR", "vi", "uk" })
+        foreach (var tag in new[] { "ar", "es", "zh-Hans", "pt-BR", "vi", "uk", "de" })
         {
             var localized = L10n.ReadResourceSet(CultureInfo.GetCultureInfo(tag));
             Assert.Equal(Installed(tag), localized.Count > 0);
@@ -164,7 +164,7 @@ public class LocalizationTests : IDisposable
     {
         Assert.Equal(Installed("ar") ? "ar" : "en", L10n.ResolveTag("system", CultureInfo.GetCultureInfo("ar-EG")));
         Assert.Equal(Installed("es") ? "es" : "en", L10n.ResolveTag("system", CultureInfo.GetCultureInfo("es-MX")));
-        Assert.Equal("en", L10n.ResolveTag("system", CultureInfo.GetCultureInfo("de-DE")));
+        Assert.Equal("en", L10n.ResolveTag("system", CultureInfo.GetCultureInfo("it-IT")));
         Assert.Equal("ar", L10n.MatchLanguage("ar-SA"));
         Assert.Equal("es", L10n.MatchLanguage("es-ES"));
         Assert.Equal("en", L10n.ResolveTag("unknown"));
@@ -172,6 +172,7 @@ public class LocalizationTests : IDisposable
 
     [Theory]
     [InlineData("pt-BR", "pt-PT", "Cancelar", "13 dez")]
+    [InlineData("de", "de-DE", "Abbrechen", "13. Dez.")]
     [InlineData("vi", "vi-VN", "Hủy", "13 thg 12")]
     [InlineData("uk", "uk-UA", "Скасувати", "13 груд")]
     public void AddedLanguagesFollowWindowsAndShowTheirTexts(string tag, string region, string cancel, string date)
@@ -190,7 +191,7 @@ public class LocalizationTests : IDisposable
     public void TheLanguageSettingListsEachLanguageOnce()
     {
         var tags = L10n.Supported.Select(option => option.Tag).ToList();
-        Assert.Equal(new[] { "system", "en", "ar", "es", "pt-BR", "vi", "uk", "zh-Hans" }, tags);
+        Assert.Equal(new[] { "system", "en", "ar", "de", "es", "pt-BR", "vi", "uk", "zh-Hans" }, tags);
         Assert.Equal(tags.Count, L10n.Supported.Select(L10n.OptionLabel).Distinct().Count());
     }
 
@@ -228,7 +229,7 @@ public class LocalizationTests : IDisposable
         var moment = new DateTime(2026, 12, 13, 17, 30, 0);
         foreach (var setting in new[] { "system", "en" })
         {
-            L10n.ApplySetting(setting, culture, culture);
+            L10n.ApplySetting(setting, CultureInfo.GetCultureInfo("en-US"), culture);
             Assert.Equal("en", L10n.CurrentTag);
             // ICU may put a narrow no-break space before PM.
             Assert.Equal(time, moment.ToString("t", L10n.FormatCulture).Replace('\u202f', ' '));

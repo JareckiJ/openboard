@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use gtk4::glib;
 
 mod ar;
+mod de;
 mod es;
 mod pt_br;
 mod uk;
@@ -20,6 +21,7 @@ pub enum Lang {
     English,
     Arabic,
     Chinese,
+    German,
     Portuguese,
     Spanish,
     Ukrainian,
@@ -28,7 +30,7 @@ pub enum Lang {
 
 type Table = &'static [(&'static str, &'static str)];
 
-const TABLES: [Table; 6] = [ar::AR, zh_hans::ZH_HANS, pt_br::PT_BR, es::ES, uk::UK, vi::VI];
+const TABLES: [Table; 7] = [ar::AR, zh_hans::ZH_HANS, de::DE, pt_br::PT_BR, es::ES, uk::UK, vi::VI];
 
 /// Where a text is in each of `TABLES`.
 pub type Places = [usize; TABLES.len()];
@@ -36,6 +38,7 @@ pub type Places = [usize; TABLES.len()];
 /// Every language as Settings lists it: the code its settings file keeps, and its name in its own words.
 pub const LANGUAGES: [(Lang, &str, &str); TABLES.len() + 1] = [
     (Lang::English, "en", "English"),
+    (Lang::German, "de", "Deutsch"),
     (Lang::Spanish, "es", "Español"),
     (Lang::Portuguese, "pt_BR", "Português (Brasil)"),
     (Lang::Vietnamese, "vi", "Tiếng Việt"),
@@ -98,6 +101,7 @@ fn detect<'a>(names: impl IntoIterator<Item = &'a str>) -> Lang {
                 Some(Lang::English)
             }
             Some("zh") => Some(Lang::Chinese),
+            Some("de") => Some(Lang::German),
             Some("en" | "C") => Some(Lang::English),
             _ => None,
         })
