@@ -119,7 +119,7 @@ private struct OverviewCardsPage: View {
 
     private var stats: some View {
         HStack(spacing: 12) {
-            StatTile(title: String(localized: "Open"), value: openTasks.count, symbol: "circle", tint: .secondary)
+            StatTile(title: String(localized: "Open (count)", defaultValue: "Open"), value: openTasks.count, symbol: "circle", tint: .secondary)
             StatTile(title: String(localized: "In progress"), value: model.tasks.filter { $0.status == .doing }.count,
                      symbol: "circle.lefthalf.filled", tint: .orange)
             StatTile(title: String(localized: "Overdue"), value: overdue.count, symbol: "exclamationmark.circle", tint: .red)

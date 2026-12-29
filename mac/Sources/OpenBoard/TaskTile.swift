@@ -31,7 +31,7 @@ struct TileColors: RawRepresentable, Equatable {
 
     /// Ready-made sets: task, feature, improvement, bug. Bugs stay on the red side in all of them.
     static let sets: [(name: String, colors: TileColors)] = [
-        (String(localized: "Clear"), TileColors(hexes: ["#3B82F6", "#9D5CF0", "#26AE60", "#EF4444"])),
+        (String(localized: "Clear (colors)", defaultValue: "Clear"), TileColors(hexes: ["#3B82F6", "#9D5CF0", "#26AE60", "#EF4444"])),
         (String(localized: "Bauhaus"), TileColors(hexes: ["#2459A9", "#E0A100", "#2F8F83", "#D7372A"])),
         (String(localized: "Candy"), TileColors(hexes: ["#38A9E8", "#C65BD8", "#22B8A6", "#F0527E"])),
         (String(localized: "Forest"), TileColors(hexes: ["#4E7FA6", "#C98A1B", "#4B8F5B", "#B8463C"])),
