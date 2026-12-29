@@ -187,6 +187,14 @@ public class LocalizationTests : IDisposable
     }
 
     [Fact]
+    public void TheLanguageSettingListsEachLanguageOnce()
+    {
+        var tags = L10n.Supported.Select(option => option.Tag).ToList();
+        Assert.Equal(new[] { "system", "en", "ar", "es", "pt-BR", "vi", "uk", "zh-Hans" }, tags);
+        Assert.Equal(tags.Count, L10n.Supported.Select(L10n.OptionLabel).Distinct().Count());
+    }
+
+    [Fact]
     public void UkrainianCountsHaveThreeForms()
     {
         L10n.ApplySetting("uk");
