@@ -11,10 +11,7 @@ mod pt_br;
 mod uk;
 mod vi;
 
-use pt_br::PT_BR;
-use uk::UK;
-use vi::VI;
-
+/// In the order of `TABLES`, after English.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Lang {
     English,
@@ -23,8 +20,15 @@ pub enum Lang {
     Vietnamese,
 }
 
+type Table = &'static [(&'static str, &'static str)];
+
+const TABLES: [Table; 3] = [pt_br::PT_BR, uk::UK, vi::VI];
+
+/// Where a text is in each of `TABLES`.
+pub type Places = [usize; TABLES.len()];
+
 /// Every language as Settings lists it: the code its settings file keeps, and its name in its own words.
-pub const LANGUAGES: [(Lang, &str, &str); 4] = [
+pub const LANGUAGES: [(Lang, &str, &str); TABLES.len() + 1] = [
     (Lang::English, "en", "English"),
     (Lang::Portuguese, "pt_BR", "Português (Brasil)"),
     (Lang::Vietnamese, "vi", "Tiếng Việt"),
@@ -50,6 +54,24 @@ pub fn lang() -> Lang {
         return lang;
     }
     LANGUAGES[SHOWN.load(Ordering::Relaxed)].0
+}
+
+/// Whether the shown language is written from the right, which mirrors the window.
+pub fn is_right_to_left() -> bool {
+    false
+}
+
+/// Lays every window out in the shown language's direction, whatever the system's is. After GTK starts.
+pub fn mirror() {
+    let direction = if is_right_to_left() { gtk4::TextDirection::Rtl } else { gtk4::TextDirection::Ltr };
+    gtk4::Widget::set_default_direction(direction);
+}
+
+/// The commands that move the thing at `at` in a row, and where to: its start is on the right when
+/// the window is mirrored.
+pub fn left_and_right(at: usize) -> [(&'static str, usize); 2] {
+    let (left, right) = if is_right_to_left() { (at + 1, at.wrapping_sub(1)) } else { (at.wrapping_sub(1), at + 1) };
+    [(tr!("Move left"), left), (tr!("Move right"), right)]
 }
 
 /// The first language we have in the user's order of locale names, like `pt_BR.UTF-8`.
@@ -101,23 +123,24 @@ macro_rules! plural {
 pub(crate) use plural;
 
 /// `places` is where the text is in each table, from `places`.
-pub fn pick(english: &'static str, places: [usize; 3]) -> &'static str {
-    match lang() {
-        Lang::English => english,
-        Lang::Portuguese => PT_BR[places[0]].1,
-        Lang::Vietnamese => VI[places[1]].1,
-        Lang::Ukrainian => UK[places[2]].1,
+pub fn pick(english: &'static str, places: Places) -> &'static str {
+    match lang() as usize {
+        0 => english,
+        shown => TABLES[shown - 1][places[shown - 1]].1,
     }
 }
 
-/// The form of a counted text for `count`: a table gives one, or Ukrainian's three as
-/// "for 1, 21, 31|for 2 to 4, 22 to 24|for the rest".
+/// The form of a counted text for `count`, which isn't 1. A language with several has them in one
+/// entry: Ukrainian's "for 21, 31|for 2 to 4, 22 to 24|for the rest".
 pub fn form(text: &'static str, count: u64) -> &'static str {
-    let place = match (count % 10, count % 100) {
-        (_, 11..=14) => 2,
-        (1, _) => 0,
-        (2..=4, _) => 1,
-        _ => 2,
+    let place = match lang() {
+        Lang::Ukrainian => match (count % 10, count % 100) {
+            (_, 11..=14) => 2,
+            (1, _) => 0,
+            (2..=4, _) => 1,
+            _ => 2,
+        },
+        _ => 0,
     };
     text.split('|').nth(place).unwrap_or(text)
 }
@@ -135,12 +158,18 @@ pub fn fill(text: &str, values: &[&dyn Display]) -> String {
 }
 
 /// The place of `key` in each table, looked up while compiling.
-pub const fn places(key: &str, values: usize) -> [usize; 3] {
+pub const fn places(key: &str, values: usize) -> Places {
     assert!(placeholders(key) == values, "the values don't match the text's placeholders");
-    [place(PT_BR, key), place(VI, key), place(UK, key)]
+    let mut places = [0; TABLES.len()];
+    let mut at = 0;
+    while at < TABLES.len() {
+        places[at] = place(TABLES[at], key);
+        at += 1;
+    }
+    places
 }
 
-const fn place(table: &[(&str, &str)], key: &str) -> usize {
+const fn place(table: Table, key: &str) -> usize {
     let mut at = 0;
     while at < table.len() {
         if same(table[at].0, key) {
@@ -180,19 +209,7 @@ pub mod tests {
         pub(super) static LANG: Cell<Option<Lang>> = const { Cell::new(None) };
     }
 
-    pub fn in_portuguese<T>(f: impl FnOnce() -> T) -> T {
-        shown_in(Lang::Portuguese, f)
-    }
-
-    pub fn in_vietnamese<T>(f: impl FnOnce() -> T) -> T {
-        shown_in(Lang::Vietnamese, f)
-    }
-
-    pub fn in_ukrainian<T>(f: impl FnOnce() -> T) -> T {
-        shown_in(Lang::Ukrainian, f)
-    }
-
-    fn shown_in<T>(lang: Lang, f: impl FnOnce() -> T) -> T {
+    pub fn shown_in<T>(lang: Lang, f: impl FnOnce() -> T) -> T {
         LANG.set(Some(lang));
         let shown = f();
         LANG.set(None);
@@ -204,14 +221,22 @@ pub mod tests {
         let of = |names: &[&str]| detect(names.iter().copied());
         assert_eq!(of(&["pt_BR.UTF-8", "pt_BR", "pt", "C"]), Lang::Portuguese);
         assert_eq!(of(&["pt_PT@euro", "C"]), Lang::Portuguese);
-        assert_eq!(of(&["fr_FR", "fr", "pt_BR", "en", "C"]), Lang::Portuguese);
+        assert_eq!(of(&["it_IT", "it", "pt_BR", "en", "C"]), Lang::Portuguese);
         assert_eq!(of(&["vi_VN.UTF-8", "vi_VN", "vi", "C"]), Lang::Vietnamese);
-        assert_eq!(of(&["fr_FR", "vi_VN", "pt_BR", "C"]), Lang::Vietnamese);
+        assert_eq!(of(&["it_IT", "vi_VN", "pt_BR", "C"]), Lang::Vietnamese);
         assert_eq!(of(&["uk_UA.UTF-8", "uk_UA", "uk", "C"]), Lang::Ukrainian);
         assert_eq!(of(&["en_US.UTF-8", "en", "pt_BR", "C"]), Lang::English);
         assert_eq!(of(&["C", "pt"]), Lang::English);
-        assert_eq!(of(&["de_DE", "ptx"]), Lang::English);
+        assert_eq!(of(&["nl_NL", "ptx"]), Lang::English);
         assert_eq!(of(&[]), Lang::English);
+    }
+
+    #[test]
+    fn languages_and_tables_are_in_one_order() {
+        for (lang, _, name) in &LANGUAGES[1..] {
+            let own = shown_in(*lang, || tr!("Delete…"));
+            assert!(own != "Delete…" && TABLES[*lang as usize - 1].contains(&("Delete…", own)), "{name}");
+        }
     }
 
     #[test]
@@ -226,18 +251,21 @@ pub mod tests {
     fn text_follows_the_language_and_its_context() {
         assert_eq!(tr!("Cancel"), "Cancel");
         assert_eq!(tr!("Reset" as "status"), "Reset");
-        assert_eq!(in_portuguese(|| tr!("Cancel")), "Cancelar");
-        assert_eq!(in_portuguese(|| (tr!("Reset"), tr!("Reset" as "status"))), ("Redefinir", "Redefinido"));
-        assert_eq!(in_vietnamese(|| tr!("Cancel")), "Hủy");
-        assert_eq!(in_vietnamese(|| (tr!("Reset"), tr!("Reset" as "status"))), ("Đặt lại", "Đã đặt lại"));
+        assert_eq!(shown_in(Lang::Portuguese, || tr!("Cancel")), "Cancelar");
+        assert_eq!(
+            shown_in(Lang::Portuguese, || (tr!("Reset"), tr!("Reset" as "status"))),
+            ("Redefinir", "Redefinido")
+        );
+        assert_eq!(shown_in(Lang::Vietnamese, || tr!("Cancel")), "Hủy");
+        assert_eq!(shown_in(Lang::Vietnamese, || (tr!("Reset"), tr!("Reset" as "status"))), ("Đặt lại", "Đã đặt lại"));
     }
 
     #[test]
     fn fill_replaces_each_placeholder_once() {
         assert_eq!(fill("{1} of {0}", &[&"{1}", &2]), "2 of {1}");
         assert_eq!(fill("plain", &[]), "plain");
-        assert_eq!(in_portuguese(|| tr!("Delete “{0}”?", "a {0} b")), "Excluir “a {0} b”?");
-        assert_eq!(in_vietnamese(|| tr!("Delete “{0}”?", "a {0} b")), "Xóa “a {0} b”?");
+        assert_eq!(shown_in(Lang::Portuguese, || tr!("Delete “{0}”?", "a {0} b")), "Excluir “a {0} b”?");
+        assert_eq!(shown_in(Lang::Vietnamese, || tr!("Delete “{0}”?", "a {0} b")), "Xóa “a {0} b”?");
     }
 
     #[test]
@@ -245,19 +273,19 @@ pub mod tests {
         let shown = |count: u32| plural!(count, "{0} work item", "{0} work items");
         assert_eq!([0, 1, 2].map(shown), ["0 work items", "1 work item", "2 work items"]);
         assert_eq!(
-            in_portuguese(|| [0, 1, 2].map(shown)),
+            shown_in(Lang::Portuguese, || [0, 1, 2].map(shown)),
             ["0 itens de trabalho", "1 item de trabalho", "2 itens de trabalho"]
         );
         // Vietnamese has one form for every count.
         assert_eq!(
-            in_vietnamese(|| [0, 1, 2].map(shown)),
+            shown_in(Lang::Vietnamese, || [0, 1, 2].map(shown)),
             ["0 hạng mục công việc", "1 hạng mục công việc", "2 hạng mục công việc"]
         );
         // Ukrainian has three.
         for (form, counts) in [("елемент", [1, 21, 101]), ("елементи", [2, 34, 102]), ("елементів", [0, 11, 112])]
         {
             for count in counts {
-                assert!(in_ukrainian(|| shown(count)).ends_with(&format!(" {form}")), "{count}");
+                assert!(shown_in(Lang::Ukrainian, || shown(count)).ends_with(&format!(" {form}")), "{count}");
             }
         }
     }
@@ -265,7 +293,12 @@ pub mod tests {
     /// `fill` counts on the same placeholders, and menus trim or keep a closing "…" in every language.
     #[test]
     fn every_translation_keeps_placeholders_and_ellipsis() {
-        for table in [PT_BR, VI, UK] {
+        for (lang, ..) in &LANGUAGES[1..] {
+            let table = TABLES[*lang as usize - 1];
+            let forms = match lang {
+                Lang::Ukrainian => 3,
+                _ => 1,
+            };
             for (at, (key, translated)) in table.iter().enumerate() {
                 let english = key.split('|').next().unwrap();
                 let holes = |text: &str| {
@@ -281,10 +314,11 @@ pub mod tests {
                     assert_eq!(english.ends_with('…'), form.ends_with('…'), "{key}");
                     assert!(!form.is_empty(), "{key}");
                 }
-                assert!(matches!(translated.split('|').count(), 1 | 3), "{key}");
+                let count = translated.split('|').count();
+                assert!(count == 1 || count == forms, "{key}");
                 assert!(table[..at].iter().all(|(other, _)| other != key), "{key} is there twice");
             }
-            assert_eq!(table.len(), PT_BR.len(), "a text no other language has");
+            assert_eq!(table.len(), TABLES[0].len(), "a text no other language has");
         }
     }
 }

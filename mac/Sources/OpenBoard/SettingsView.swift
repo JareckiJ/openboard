@@ -311,7 +311,8 @@ private struct PageFrameSection: View {
                     Text("\(Int(frameWidth)) pt")
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
-                        .frame(width: 40, alignment: .trailing)
+                        .fixedSize()
+                        .frame(minWidth: 40, alignment: .trailing)
                 }
             }
             .disabled(!showsFrame)
@@ -323,7 +324,8 @@ private struct PageFrameSection: View {
                     Text("\(Int(cornerRadius)) pt")
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
-                        .frame(width: 40, alignment: .trailing)
+                        .fixedSize()
+                        .frame(minWidth: 40, alignment: .trailing)
                 }
             }
             .disabled(!showsFrame)

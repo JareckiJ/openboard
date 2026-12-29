@@ -235,7 +235,7 @@ private struct ConnectorRow: View {
             .labelsHidden()
             .toggleStyle(.switch)
             .controlSize(.small)
-            .help(connector.enabled ? "Turn \(connector.name) off" : "Turn \(connector.name) on (\(connector.modeTitle.lowercased()))")
+            .help(connector.enabled ? "Turn \(connector.name) off" : "Turn \(connector.name) on (\(connector.modeTitle.insideSentence))")
         }
         .settingAnchor(id: SettingEntry.connectorID(connector.id, ""))
     }

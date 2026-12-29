@@ -342,7 +342,8 @@ private struct ResizeHandle: View {
                 .onChanged { value in
                     let start = startWidth ?? width.clamped(to: widths)
                     startWidth = start
-                    let delta = edge == .trailing ? value.translation.width : -value.translation.width
+                    let delta = (edge == .trailing ? value.translation.width : -value.translation.width)
+                        * NSUserInterfaceLayoutDirection.forward
                     width = (start + delta).clamped(to: widths)
                 }
                 .onEnded { _ in startWidth = nil }
@@ -359,7 +360,7 @@ struct SidebarToggle: View {
         Button {
             model.toggleSidebar()
         } label: {
-            Image(systemName: "sidebar.left")
+            Image(systemName: "sidebar.leading")
         }
         .glassButton(circle: true)
         .controlSize(.small)

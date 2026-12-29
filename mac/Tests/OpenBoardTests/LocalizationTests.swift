@@ -22,7 +22,12 @@ final class LocalizationTests: XCTestCase {
                 for (key, entry) in counted {
                     XCTAssertNil(all[key], "\(folder.lastPathComponent) has “\(key)” twice")
                     let forms = try XCTUnwrap(entry["count"] as? [String: String])
-                    all[key] = try ["one", "few", "many", "other"].map { try XCTUnwrap(forms[$0], key) }
+                    let needed = switch folder.lastPathComponent {
+                    case "ar.lproj": ["zero", "one", "two", "few", "many", "other"]
+                    case "fr.lproj": ["one", "other"]
+                    default: ["one", "few", "many", "other"]
+                    }
+                    all[key] = try needed.map { try XCTUnwrap(forms[$0], key) }
                 }
             }
             return (folder.deletingPathExtension().lastPathComponent, all)

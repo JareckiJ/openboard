@@ -647,6 +647,16 @@ pub enum Glyph {
     Bullet,
 }
 
+/// The width in characters of the widest of `texts`, as labels count it: a Chinese character is two wide.
+pub fn widest(texts: &[&str]) -> i32 {
+    let width = |text: &&str| {
+        text.chars()
+            .map(|letter| if letter >= '\u{1100}' && !('\u{2000}'..'\u{2E80}').contains(&letter) { 2 } else { 1 })
+            .sum()
+    };
+    texts.iter().map(width).max().unwrap_or(0)
+}
+
 pub fn icon(name: &'static str) -> gtk::DrawingArea {
     glyph(Glyph::Icon(name), 16)
 }
@@ -663,6 +673,13 @@ pub fn glyph(g: Glyph, size: i32) -> gtk::DrawingArea {
         cr.set_line_cap(cairo::LineCap::Round);
         cr.set_line_join(cairo::LineJoin::Round);
         cr.set_source_rgba(fg.red() as f64, fg.green() as f64, fg.blue() as f64, fg.alpha() as f64);
+        // Arrows along the reading direction turn around with it.
+        if matches!(g, Glyph::Icon("chevron" | "back" | "external" | "list"))
+            && area.direction() == gtk::TextDirection::Rtl
+        {
+            cr.translate(16.0, 0.0);
+            cr.scale(-1.0, 1.0);
+        }
         draw(&g, cr, fg.red() > 0.5);
     });
     area
@@ -1176,7 +1193,7 @@ fn draw_icon(name: &str, cr: &cairo::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::l10n::tests::{in_portuguese, in_ukrainian, in_vietnamese};
+    use crate::l10n::tests::shown_in;
 
     #[test]
     fn colors_parse_mix_and_print() {
@@ -1273,7 +1290,7 @@ mod tests {
     #[test]
     fn ukrainian_dates_use_their_own_words_and_order() {
         let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
-        in_ukrainian(|| {
+        shown_in(Lang::Ukrainian, || {
             assert_eq!(due_text("2020-05-01"), "1 трав.");
             assert_eq!(long_day(&at), "понеділок, 28 грудня 2026 р.");
             assert_eq!(stamp(at.to_unix() * 1000), "28 груд. 2026 р. о 14:05");
@@ -1283,7 +1300,7 @@ mod tests {
     #[test]
     fn portuguese_dates_use_their_own_words_and_order() {
         let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
-        in_portuguese(|| {
+        shown_in(Lang::Portuguese, || {
             assert_eq!(due_text("2020-12-28"), "28 de dez.");
             assert_eq!(due_text("2020-03-01"), "1 de mar.");
             assert_eq!(due_text(&today()), "Hoje");
@@ -1297,7 +1314,7 @@ mod tests {
     #[test]
     fn vietnamese_dates_use_their_own_words_and_order() {
         let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
-        in_vietnamese(|| {
+        shown_in(Lang::Vietnamese, || {
             assert_eq!(due_text("2020-12-28"), "28 thg 12");
             assert_eq!(due_text("2020-03-01"), "1 thg 3");
             assert_eq!(due_text(&today()), "Hôm nay");

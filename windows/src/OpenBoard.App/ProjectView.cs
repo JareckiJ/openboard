@@ -681,7 +681,7 @@ public sealed class ProjectView
         if (hiddenOlder > 0)
         {
             var window = Settings.Choice(SettingKey.DoneWindow, DoneWindow.Month);
-            list.Children.Add(Ui.Caption(L10n.Format("Board_OlderHidden", hiddenOlder, window.Title().ToLower(L10n.Culture)), Ui.TextTertiary).Margin(8, 6, 8, 4));
+            list.Children.Add(Ui.Caption(L10n.Format("Board_OlderHidden", hiddenOlder, L10n.InsideSentence(window.Title())), Ui.TextTertiary).Margin(8, 6, 8, 4));
         }
 
         var viewport = Ui.Scroll(list);

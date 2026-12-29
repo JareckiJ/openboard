@@ -232,6 +232,10 @@ public static class L10n
         return n == 1 ? PluralCategory.One : PluralCategory.Other;
     }
 
+    /// A title as it reads inside a sentence: lowercase, except that German writes nouns with a capital.
+    public static string InsideSentence(string title) =>
+        activeCulture.TwoLetterISOLanguageName == "de" ? title : title.ToLower(activeCulture);
+
     /// Isolates LTR-only technical strings (task IDs, git hashes, paths, commands, URLs) inside RTL contexts.
     public static string Ltr(string? text)
     {

@@ -354,7 +354,7 @@ struct TaskDetailView: View {
             if let project = model.project(of: task) {
                 ProjectTile(icon: project.icon, size: 16)
                 Text(project.name)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
@@ -534,6 +534,7 @@ private struct ChangeRow: View {
                     value(change.oldValue, isOld: true)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Image(systemName: "arrow.turn.down.right")
+                            .flipsForRightToLeftLayoutDirection(true)
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                         value(change.newValue, isOld: false)
@@ -823,7 +824,7 @@ private struct OutsideLinkChips: View {
                             Text(verbatim: "\(link.connector) \(link.outsideId)")
                                 .lineLimit(1)
                         } icon: {
-                            Image(systemName: link.url.isEmpty ? "link" : "arrow.up.right.square")
+                            Image(systemName: link.url.isEmpty ? "link" : "arrow.up.forward.square")
                         }
                     }
                     .glassButton()

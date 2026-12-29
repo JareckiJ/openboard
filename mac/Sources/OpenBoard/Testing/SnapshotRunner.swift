@@ -1813,7 +1813,9 @@ enum SnapshotRunner {
         let centers = kinds.compactMap { kind, name -> (String, CGPoint)? in
             guard let button = window.standardWindowButton(kind), let superview = button.superview else { return nil }
             let frame = superview.convert(button.frame, to: nil)
-            return (name, CGPoint(x: frame.midX, y: height - frame.midY))
+            // From the edge the buttons start at: the right one in a right-to-left language.
+            let x = window.windowTitlebarLayoutDirection == .rightToLeft ? window.frame.width - frame.midX : frame.midX
+            return (name, CGPoint(x: x, y: height - frame.midY))
         }
         log("WINDOW \(step): " + centers.map { "\($0.0) \(Int($0.1.x)),\(Int($0.1.y))" }.joined(separator: ", "))
         guard centers.count == kinds.count else { return fail("WINDOW \(step): only \(centers.count) of the window buttons") }
