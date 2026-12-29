@@ -28,7 +28,7 @@ symbol decides it, so "❌ GUI · ✅ CLI" counts as ❌).
 | Platform | ✅ Full | ◐ Partial | ❌ Missing in GUI | Rows |
 |---|---|---|---|---|
 | macOS | 104 | 11 | 14 | 129 |
-| Windows | 100 | 19 | 10 | 129 |
+| Windows | 101 | 18 | 10 | 129 |
 | Linux | 41 | 52 | 36 | 129 |
 
 Headline gaps:
@@ -101,7 +101,7 @@ Headline gaps:
 | Empty-lane hints | ✅ "Drop tasks here" / "No matching tasks"; "Empty" in swimlane cells | ✅ "Drop tasks here" / "No matching tasks" on lanes; "Empty" in swimlane cells | ◐ empty swimlane cells only |
 | List layout grouped by lane | ◐ no drag; always shows backlog, ignores swimlanes | ◐ no drag; always shows backlog, ignores swimlanes; all labels shown | ◐ no drag; always shows backlog; opening a row clears active filters |
 | Task context menu (card and row) | ✅ rename, pin, status/priority/type/labels, copy ID, release, archive, delete | ✅ same + Open…, Add Link… | ◐ Move to lane (lands at its end), pin, copy ID, release, archive, delete; no rename or field pickers |
-| Delete key deletes selected task, Esc deselects | ✅ ⌫ on board and List (honours confirm setting); Esc on board and in panel | ◐ board: Delete (honours confirm setting) and Esc; Esc in panel; no Esc in List | ◐ Esc closes the panel; no Delete key |
+| Delete key deletes selected task, Esc deselects | ✅ ⌫ on board and List (honours confirm setting); Esc on board and in panel | ✅ Delete (honours confirm setting) on board and List; Esc on board, List, and in panel | ◐ Esc closes the panel; no Delete key |
 | Keyboard move to top of previous/next lane, mark done | ✅ `[` `]` and ⌘↩ | ✅ Ctrl+`[`/`]` and Ctrl+Enter | ✅ Ctrl+`[`/`]` and Ctrl+Enter |
 | Done lanes time window (7d/30d/all) | ✅ | ✅ | ✅ |
 | Done lanes collapse/hide (Expanded / Collapsed rail / Hidden) | ◐ any lane folds to a strip (header click, lane menu, ⌘K, ⌥⌘B for the backlog, ⌥⇧⌘B to unfold all), also with swimlanes, and takes drops; remembered per lane; opening an item unfolds its lane; no Hidden, and List doesn't fold | ✅ per-project setting, animated rail & List drawer, drag-to-Done drop target, Ctrl+Shift+D | ❌ |
