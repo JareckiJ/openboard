@@ -1033,6 +1033,9 @@
   <data name="Panel_Agent" xml:space="preserve">
     <value>Agente</value>
   </data>
+  <data name="Panel_Parent" xml:space="preserve">
+    <value>Item pai</value>
+  </data>
   <data name="Panel_AddLinkTip" xml:space="preserve">
     <value>Adicionar vínculo… (Ctrl+L)</value>
   </data>
@@ -1378,6 +1381,9 @@ Ative Configurações › Geral › “Adicionar openboard ao PATH” para usá-
   </data>
   <data name="Settings_Tab_Icon" xml:space="preserve">
     <value>Ícone</value>
+  </data>
+  <data name="Settings_Tab_Connectors" xml:space="preserve">
+    <value>Conectores</value>
   </data>
   <data name="Settings_Section_Agents" xml:space="preserve">
     <value>Agentes</value>
