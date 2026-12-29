@@ -22,14 +22,14 @@ in any app; every ❌ below is an absent feature, not a broken one.
 
 ## Summary
 
-Counts generated mechanically from the tables below (149 feature rows; a cell's first
+Counts generated mechanically from the tables below (150 feature rows; a cell's first
 symbol decides it, so "❌ GUI · ✅ CLI" counts as ❌).
 
 | Platform | ✅ Full | ◐ Partial | ❌ Missing in GUI | Rows |
 |---|---|---|---|---|
-| macOS | 112 | 17 | 20 | 149 |
-| Windows | 111 | 23 | 15 | 149 |
-| Linux | 39 | 57 | 53 | 149 |
+| macOS | 113 | 17 | 20 | 150 |
+| Windows | 111 | 23 | 16 | 150 |
+| Linux | 39 | 57 | 54 | 150 |
 
 Headline gaps:
 
@@ -177,6 +177,7 @@ Headline gaps:
 | Feature | macOS | Windows | Linux |
 |---|---|---|---|
 | Cross-project search: projects, tasks, modules | ✅ core-ranked; 40 tasks, ≤8 projects, ≤8 modules | ✅ core-ranked; 40 tasks, ≤8 projects, ≤8 modules | ◐ core `search`; 12 tasks, ≤8 projects, ≤8 modules; list doesn't scroll |
+| Move the search panel | ✅ drag it by its search row or footer; snaps to the window's center, remembered between launches; results reach below a short window | ❌ fixed, centered on the window | ❌ a dialog placed by the desktop, opens anew each time |
 | Settings reachable from palette | ✅ opens pane, scrolls, highlights row | ✅ opens pane and highlights the card | ❌ settings are not searchable |
 | Palette command breadth | ✅ 34 command builders (navigation, project, tab, Home and Overview style, layout, lane folding, swimlanes, task actions, connectors), expanded per project/lane; no import/export | ◐ 26 command builders; no Add Link, Attach File, Swimlanes, or Show Connectors commands; no import/export | ◐ 11 hardcoded commands (work item links, new item/project, home, Kanban, List, sidebar, settings, configure connectors, export, import), matched by title substring, no keywords |
 | Labels as search results | ❌ (label names are match fields, not results) | ✅ opens the label's board; the project's name or key narrows it | ❌ |
