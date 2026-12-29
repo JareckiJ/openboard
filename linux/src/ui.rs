@@ -370,6 +370,7 @@ const FRENCH_MONTHS: [(&str, &str); 12] = [
 ];
 const FRENCH_WEEKDAYS: [&str; 7] = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 const JAPANESE_WEEKDAYS: [&str; 7] = ["月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日"];
+const KOREAN_WEEKDAYS: [&str; 7] = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"];
 const VIETNAMESE_WEEKDAYS: [&str; 7] = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
 
 /// The first of a month is "1er".
@@ -386,6 +387,7 @@ fn short_day(day: &glib::DateTime) -> String {
         Lang::French => format!("{} {}", french_day(day), FRENCH_MONTHS[day.month() as usize - 1].1),
         Lang::German => format!("{}. {}", day.day_of_month(), GERMAN_MONTHS[day.month() as usize - 1].1),
         Lang::Japanese => format!("{}月{}日", day.month(), day.day_of_month()),
+        Lang::Korean => format!("{}월 {}일", day.month(), day.day_of_month()),
         Lang::Portuguese => {
             format!("{} de {}.", day.day_of_month(), &PORTUGUESE_MONTHS[day.month() as usize - 1][..3])
         }
@@ -418,6 +420,7 @@ pub fn long_day(day: &glib::DateTime) -> String {
             format!("{}, {}. {month} {}", GERMAN_WEEKDAYS[weekday], day.day_of_month(), day.year())
         }
         Lang::Japanese => format!("{}年{} {}", day.year(), short_day(day), JAPANESE_WEEKDAYS[weekday]),
+        Lang::Korean => format!("{}년 {} {}", day.year(), short_day(day), KOREAN_WEEKDAYS[weekday]),
         Lang::Portuguese => {
             let month = PORTUGUESE_MONTHS[day.month() as usize - 1];
             format!("{}, {} de {month} de {}", PORTUGUESE_WEEKDAYS[weekday], day.day_of_month(), day.year())
@@ -459,6 +462,7 @@ pub fn stamp(millis: i64) -> String {
         Lang::French => format!("{} {} à {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::German => format!("{} {} um {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::Japanese => format!("{}年{} {:02}:{:02}", at.year(), short_day(&at), at.hour(), at.minute()),
+        Lang::Korean => format!("{}년 {} {:02}:{:02}", at.year(), short_day(&at), at.hour(), at.minute()),
         Lang::Portuguese => {
             format!("{} de {} às {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute())
         }
@@ -1439,6 +1443,16 @@ mod tests {
             assert_eq!(due_text("2020-05-01"), "5月1日");
             assert_eq!(long_day(&at), "2026年12月28日 月曜日");
             assert_eq!(stamp(at.to_unix() * 1000), "2026年12月28日 14:05");
+        });
+    }
+
+    #[test]
+    fn korean_dates_use_their_own_words_and_order() {
+        let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
+        shown_in(Lang::Korean, || {
+            assert_eq!(due_text("2020-05-01"), "5월 1일");
+            assert_eq!(long_day(&at), "2026년 12월 28일 월요일");
+            assert_eq!(stamp(at.to_unix() * 1000), "2026년 12월 28일 14:05");
         });
     }
 

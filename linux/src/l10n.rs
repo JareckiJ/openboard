@@ -12,6 +12,7 @@ mod de;
 mod es;
 mod fr;
 mod ja;
+mod ko;
 mod pt_br;
 mod uk;
 mod vi;
@@ -26,6 +27,7 @@ pub enum Lang {
     French,
     German,
     Japanese,
+    Korean,
     Portuguese,
     Spanish,
     Ukrainian,
@@ -34,7 +36,8 @@ pub enum Lang {
 
 type Table = &'static [(&'static str, &'static str)];
 
-const TABLES: [Table; 9] = [ar::AR, zh_hans::ZH_HANS, fr::FR, de::DE, ja::JA, pt_br::PT_BR, es::ES, uk::UK, vi::VI];
+const TABLES: [Table; 10] =
+    [ar::AR, zh_hans::ZH_HANS, fr::FR, de::DE, ja::JA, ko::KO, pt_br::PT_BR, es::ES, uk::UK, vi::VI];
 
 /// Where a text is in each of `TABLES`.
 pub type Places = [usize; TABLES.len()];
@@ -49,6 +52,7 @@ pub const LANGUAGES: [(Lang, &str, &str); TABLES.len() + 1] = [
     (Lang::Vietnamese, "vi", "Tiếng Việt"),
     (Lang::Ukrainian, "uk", "Українська"),
     (Lang::Arabic, "ar", "العربية"),
+    (Lang::Korean, "ko", "한국어"),
     (Lang::Japanese, "ja", "日本語"),
     (Lang::Chinese, "zh_CN", "简体中文"),
 ];
@@ -110,6 +114,7 @@ fn detect<'a>(names: impl IntoIterator<Item = &'a str>) -> Lang {
             Some("de") => Some(Lang::German),
             Some("fr") => Some(Lang::French),
             Some("ja") => Some(Lang::Japanese),
+            Some("ko") => Some(Lang::Korean),
             Some("en" | "C") => Some(Lang::English),
             _ => None,
         })
