@@ -22,14 +22,14 @@ in any app; every ❌ below is an absent feature, not a broken one.
 
 ## Summary
 
-Counts generated mechanically from the tables below (131 feature rows; a cell's first
+Counts generated mechanically from the tables below (132 feature rows; a cell's first
 symbol decides it, so "❌ GUI · ✅ CLI" counts as ❌).
 
 | Platform | ✅ Full | ◐ Partial | ❌ Missing in GUI | Rows |
 |---|---|---|---|---|
-| macOS | 104 | 11 | 16 | 131 |
-| Windows | 107 | 19 | 5 | 131 |
-| Linux | 41 | 52 | 38 | 131 |
+| macOS | 104 | 11 | 17 | 132 |
+| Windows | 107 | 19 | 6 | 132 |
+| Linux | 41 | 53 | 38 | 132 |
 
 Headline gaps:
 
@@ -200,6 +200,7 @@ Headline gaps:
 | App icon picker, 10 styles × light/dark look | ✅ live Dock icon; Finder icon updates at next build | ✅ live window icon and matching Start Menu and taskbar shortcuts | ◐ name-only dropdown, no thumbnails; writes hicolor PNG |
 | Open at launch (Home or last project) | ✅ | ✅ | ◐ last project restored; no setting |
 | Settings storage | ✅ UserDefaults | ✅ `settings.json` beside the store | ✅ key=value file in XDG config |
+| Interface languages and right-to-left layout | ❌ English only | ❌ English only; `Resources/` has Arabic, Spanish, and Simplified Chinese text that nothing loads yet | ◐ English and Vietnamese, following the system language; no language setting or right-to-left layout; the core's error messages and emoji search words stay English |
 
 ## 10. Import, export & backup
 

@@ -8,6 +8,7 @@ use gtk4 as gtk;
 use openboard_core::{Priority, Project, TaskKind, TaskStatus, ThemeMode};
 
 use crate::icons;
+use crate::l10n::{Lang, lang, tr};
 
 thread_local! {
     /// Whether the app is drawn dark: color tokens are lighter then, like the Mac's system colors.
@@ -271,22 +272,65 @@ pub fn parse_day(day: &str) -> Option<glib::DateTime> {
     glib::DateTime::from_local(y, m, d, 0, 0, 0.0).ok()
 }
 
+/// Vietnamese names of our own: the system's may be missing or follow another language (LC_TIME).
+const MONTHS: [&str; 12] = [
+    "tháng 1",
+    "tháng 2",
+    "tháng 3",
+    "tháng 4",
+    "tháng 5",
+    "tháng 6",
+    "tháng 7",
+    "tháng 8",
+    "tháng 9",
+    "tháng 10",
+    "tháng 11",
+    "tháng 12",
+];
+/// From Monday, day 1 in GLib.
+const WEEKDAYS: [&str; 7] = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
+
+fn month(day: &glib::DateTime) -> &'static str {
+    MONTHS[day.month() as usize - 1]
+}
+
+/// "Nov 27", or "27 thg 11".
+fn short_day(day: &glib::DateTime) -> String {
+    match lang() {
+        Lang::English => day.format("%b %-d").map(|text| text.to_string()).unwrap_or_default(),
+        Lang::Vietnamese => format!("{} thg {}", day.day_of_month(), day.month()),
+    }
+}
+
+/// "Friday, November 27, 2026", or "Thứ Sáu, ngày 27 tháng 11 năm 2026".
+pub fn long_day(day: &glib::DateTime) -> String {
+    match lang() {
+        Lang::English => day.format("%A, %B %-d, %Y").map(|text| text.to_string()).unwrap_or_default(),
+        Lang::Vietnamese => {
+            let weekday = WEEKDAYS[day.day_of_week() as usize - 1];
+            format!("{weekday}, ngày {} {} năm {}", day.day_of_month(), month(day), day.year())
+        }
+    }
+}
+
 /// "Today", "Tomorrow", or "Nov 27".
 pub fn due_text(day: &str) -> String {
     if day == today() {
-        return "Today".into();
+        return tr!("Today").into();
     }
     if day == day_from_today(1) {
-        return "Tomorrow".into();
+        return tr!("Tomorrow").into();
     }
-    parse_day(day).and_then(|d| d.format("%b %-d").ok()).map(|t| t.to_string()).unwrap_or_else(|| day.to_string())
+    parse_day(day).map(|day| short_day(&day)).unwrap_or_else(|| day.to_string())
 }
 
+/// "Nov 27, 2026 at 14:05", or "27 thg 11 năm 2026 lúc 14:05".
 pub fn stamp(millis: i64) -> String {
-    glib::DateTime::from_unix_local(millis / 1000)
-        .and_then(|d| d.format("%b %-d, %Y at %H:%M"))
-        .map(|t| t.to_string())
-        .unwrap_or_default()
+    let Ok(at) = glib::DateTime::from_unix_local(millis / 1000) else { return String::new() };
+    match lang() {
+        Lang::English => at.format("%b %-d, %Y at %H:%M").map(|text| text.to_string()).unwrap_or_default(),
+        Lang::Vietnamese => format!("{} năm {} lúc {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
+    }
 }
 
 // ---- widgets ----
@@ -576,20 +620,38 @@ pub fn glyph(g: Glyph, size: i32) -> gtk::DrawingArea {
 
 pub fn kind_title(kind: TaskKind) -> &'static str {
     match kind {
-        TaskKind::Task => "Task",
-        TaskKind::Feature => "Feature",
-        TaskKind::Improvement => "Improvement",
-        TaskKind::Bug => "Bug",
+        TaskKind::Task => tr!("Task"),
+        TaskKind::Feature => tr!("Feature"),
+        TaskKind::Improvement => tr!("Improvement"),
+        TaskKind::Bug => tr!("Bug"),
     }
 }
 
 pub fn prio_title(priority: Priority) -> &'static str {
     match priority {
-        Priority::Urgent => "Urgent",
-        Priority::High => "High",
-        Priority::Medium => "Medium",
-        Priority::Low => "Low",
-        Priority::NoPriority => "No priority",
+        Priority::Urgent => tr!("Urgent"),
+        Priority::High => tr!("High"),
+        Priority::Medium => tr!("Medium"),
+        Priority::Low => tr!("Low"),
+        Priority::NoPriority => tr!("No priority"),
+    }
+}
+
+/// The name shown for a color token; a token we don't know shows as it is stored.
+pub fn color_title(token: &str) -> &str {
+    match token {
+        "indigo" => tr!("Indigo"),
+        "blue" => tr!("Blue"),
+        "teal" => tr!("Teal"),
+        "green" => tr!("Green"),
+        "yellow" => tr!("Yellow"),
+        "orange" => tr!("Orange"),
+        "red" => tr!("Red"),
+        "pink" => tr!("Pink"),
+        "purple" => tr!("Purple"),
+        "gray" => tr!("Gray"),
+        "graphite" => tr!("Graphite"),
+        other => other,
     }
 }
 
@@ -1064,6 +1126,7 @@ fn draw_icon(name: &str, cr: &cairo::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::l10n::tests::in_vietnamese;
 
     #[test]
     fn colors_parse_mix_and_print() {
@@ -1120,6 +1183,20 @@ mod tests {
         assert!(parse_day("soon").is_none());
         assert_eq!(due_text("soon"), "soon");
         assert_eq!(due_text(&today()), "Today");
+    }
+
+    #[test]
+    fn vietnamese_dates_use_their_own_words_and_order() {
+        let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
+        in_vietnamese(|| {
+            assert_eq!(due_text("2020-12-28"), "28 thg 12");
+            assert_eq!(due_text("2020-03-01"), "1 thg 3");
+            assert_eq!(due_text(&today()), "Hôm nay");
+            assert_eq!(due_text(&day_from_today(1)), "Ngày mai");
+            assert_eq!(due_text("soon"), "soon");
+            assert_eq!(stamp(at.to_unix() * 1000), "28 thg 12 năm 2026 lúc 14:05");
+            assert_eq!(long_day(&at), "Thứ Hai, ngày 28 tháng 12 năm 2026");
+        });
     }
 
     #[test]
