@@ -152,9 +152,24 @@ private struct GeneralSettings: View {
     @AppStorage(SettingKey.launchPage) private var launchPage: LaunchPage = .lastProject
     @AppStorage(SettingKey.newTaskPosition) private var newTaskPosition: NewTaskPosition = .bottom
     @AppStorage(SettingKey.confirmDeletes) private var confirmDeletes = true
+    @ViewState private var language = Launch.language.chosen
+    /// The choice when the pane opened, so the note about reopening shows only after a change.
+    @ViewState private var languageBefore = Launch.language.chosen
 
     var body: some View {
         Form {
+            Picker(selection: $language) {
+                Text("System").tag(AppLanguage.system)
+                Divider()
+                ForEach(Launch.language.available, id: \.self) { Text(verbatim: AppLanguage.name(of: $0)).tag($0) }
+            } label: {
+                Text(SettingEntry.language.title)
+                if language != languageBefore {
+                    Text("Changes the next time OpenBoard opens.")
+                }
+            }
+            .onChange(of: language) { Launch.language.chosen = language }
+            .settingAnchor(.language)
             Picker(SettingEntry.launchPage.title, selection: $launchPage) {
                 ForEach(LaunchPage.allCases) { Text($0.title).tag($0) }
             }

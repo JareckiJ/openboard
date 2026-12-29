@@ -3,6 +3,8 @@ import OpenBoardCore
 import SwiftUI
 
 enum SettingKey {
+    /// The Language row; `AppLanguage` keeps its value.
+    static let language = "language"
     static let appearance = "appearance"
     static let accent = "accent"
     static let appIcon = "appIcon"

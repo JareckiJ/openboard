@@ -78,6 +78,9 @@ extension SettingEntry {
     }
 
     // General
+    static let language = SettingEntry(
+        id: SettingKey.language, pane: .general, title: String(localized: "Language"),
+        keywords: "language translation locale " + Launch.language.available.map { AppLanguage.name(of: $0) }.joined(separator: " "))
     static let launchPage = SettingEntry(
         id: SettingKey.launchPage, pane: .general, title: String(localized: "Open at launch"),
         keywords: "start startup open " + options(LaunchPage.self, \.title))
@@ -204,7 +207,7 @@ extension SettingEntry {
     private static let fixed: [SettingEntry] = SettingsTab.allCases.map { pane in
         SettingEntry(id: paneID(pane), pane: pane, title: String(localized: "\(pane.title) Settings"), keywords: "preferences")
     } + [
-        launchPage, newTaskPosition, commitDestination, confirmDeletes,
+        language, launchPage, newTaskPosition, commitDestination, confirmDeletes,
         appearance, accent, interfaceStyle, homeStyle, overviewStyle, homeShape, density, pageFrame, pageFrameWidth, pageCornerRadius, pageFrameInFullScreen,
         sidebarAutoHides, themeTint, swipeBetweenProjects, sidebarShowsPlanning,
         cardStyle, showTaskID, showPriority, showLabels, showDueDate, showModule, showBacklogColumn, swimlanes, doneWindow,

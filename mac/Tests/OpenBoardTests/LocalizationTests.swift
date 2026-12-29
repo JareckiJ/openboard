@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+@testable import OpenBoard
 
 /// The translations beside the app: `Resources/<language>.lproj/Localizable.strings`, with the English
 /// text as the key.
@@ -41,6 +42,30 @@ final class LocalizationTests: XCTestCase {
                 }
             }
         }
+    }
+
+    @MainActor func testTheLanguageSettingKeepsAChoiceAndReturnsToTheSystem() throws {
+        let suite = "openboard-language-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let language = AppLanguage(defaults: defaults, domain: suite, available: ["vi", "Base", "en", "pt-BR"])
+        XCTAssertEqual(language.available, ["en", "pt-BR", "vi"])
+        XCTAssertEqual(language.available.map { AppLanguage.name(of: $0) }, ["English", "Português (Brasil)", "Tiếng Việt"])
+        // The system's own list is in every settings object, and isn't a choice.
+        XCTAssertEqual(language.chosen, AppLanguage.system)
+
+        language.chosen = "pt-BR"
+        XCTAssertEqual(language.chosen, "pt-BR")
+        XCTAssertEqual(defaults.stringArray(forKey: "AppleLanguages"), ["pt-BR"])
+
+        // As System Settings writes it, with a region, and with a language the app doesn't have.
+        defaults.set(["vi-VN", "en"], forKey: "AppleLanguages")
+        XCTAssertEqual(language.chosen, "vi")
+        defaults.set(["fr-FR"], forKey: "AppleLanguages")
+        XCTAssertEqual(language.chosen, AppLanguage.system)
+
+        language.chosen = AppLanguage.system
+        XCTAssertNil(defaults.persistentDomain(forName: suite)?["AppleLanguages"])
     }
 
     func testTheAppSaysWhichLanguagesItHas() throws {

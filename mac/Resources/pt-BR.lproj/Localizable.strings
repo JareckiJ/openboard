@@ -778,3 +778,5 @@
 "two" = "dois";
 "“%@” is done" = "“%@” está concluído";
 "“%@” is missing from the attachments folder." = "“%@” não está na pasta de anexos.";
+"Language" = "Idioma";
+"Changes the next time OpenBoard opens." = "Muda na próxima vez que o OpenBoard for aberto.";

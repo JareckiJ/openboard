@@ -779,3 +779,5 @@
 "synced" = "đã đồng bộ";
 "Clear (colors)" = "Rõ";
 "Open (count)" = "Đang mở";
+"Language" = "Ngôn ngữ";
+"Changes the next time OpenBoard opens." = "Thay đổi vào lần mở OpenBoard tiếp theo.";
