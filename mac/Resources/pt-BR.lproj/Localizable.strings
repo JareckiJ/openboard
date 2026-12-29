@@ -28,7 +28,6 @@
 "%@ · Idle" = "%@ · Ocioso";
 "%@, %lld open" = "%@, %lld em aberto";
 "%@, %lld open, %@ done" = "%@, %lld em aberto, %@ concluído";
-"%@s" = "%@s";
 "%@s show" = "%@s mostram";
 "%lld items" = "%lld itens";
 "%lld labels" = "%lld etiquetas";
@@ -780,3 +779,7 @@
 "“%@” is missing from the attachments folder." = "“%@” não está na pasta de anexos.";
 "Language" = "Idioma";
 "Changes the next time OpenBoard opens." = "Muda na próxima vez que o OpenBoard for aberto.";
+"%lld tasks" = "%lld tarefas";
+"%lld features" = "%lld funcionalidades";
+"%lld improvements" = "%lld melhorias";
+"%lld bugs" = "%lld bugs";

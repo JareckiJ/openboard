@@ -107,6 +107,7 @@ fn dialog(app: &A, id: &str) -> Result<()> {
         label.set_width_chars(match lang() {
             Lang::English => 11,
             Lang::Portuguese | Lang::Vietnamese => 13,
+            Lang::Ukrainian => 21,
         });
         row.append(&label);
         if let Some(reference) = link.target_ref {

@@ -62,6 +62,7 @@ fn field(title: &str, value: &impl IsA<gtk::Widget>) -> gtk::Box {
     label.set_width_chars(match lang() {
         Lang::English => 10,
         Lang::Portuguese => 15,
+        Lang::Ukrainian => 17,
         Lang::Vietnamese => 11,
     });
     row.append(&label);

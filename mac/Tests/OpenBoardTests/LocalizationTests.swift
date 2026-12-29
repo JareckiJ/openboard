@@ -3,19 +3,29 @@ import XCTest
 @testable import OpenBoard
 
 /// The translations beside the app: `Resources/<language>.lproj/Localizable.strings`, with the English
-/// text as the key.
+/// text as the key, and `Localizable.stringsdict` for texts with a count in languages with more than
+/// one plural form.
 final class LocalizationTests: XCTestCase {
     private static let mac = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-    private func languages() throws -> [String: [String: String]] {
+    /// Each text of each language, in all its forms.
+    private func languages() throws -> [String: [String: [String]]] {
         let resources = Self.mac.appending(path: "Resources")
         let folders = try FileManager.default.contentsOfDirectory(at: resources, includingPropertiesForKeys: nil)
             .filter { $0.pathExtension == "lproj" }
         return try Dictionary(uniqueKeysWithValues: folders.map { folder in
             let data = try Data(contentsOf: folder.appending(path: "Localizable.strings"))
             let texts = try PropertyListSerialization.propertyList(from: data, format: nil)
-            return (folder.deletingPathExtension().lastPathComponent, try XCTUnwrap(texts as? [String: String]))
+            var all = try XCTUnwrap(texts as? [String: String]).mapValues { [$0] }
+            if let counted = NSDictionary(contentsOf: folder.appending(path: "Localizable.stringsdict")) as? [String: [String: Any]] {
+                for (key, entry) in counted {
+                    XCTAssertNil(all[key], "\(folder.lastPathComponent) has “\(key)” twice")
+                    let forms = try XCTUnwrap(entry["count"] as? [String: String])
+                    all[key] = try ["one", "few", "many", "other"].map { try XCTUnwrap(forms[$0], key) }
+                }
+            }
+            return (folder.deletingPathExtension().lastPathComponent, all)
         })
     }
 
@@ -34,7 +44,7 @@ final class LocalizationTests: XCTestCase {
         let keys = Set(languages.values.flatMap(\.keys))
         for (language, texts) in languages {
             XCTAssertEqual(keys.subtracting(texts.keys).sorted(), [], "\(language) misses these")
-            for (key, text) in texts {
+            for (key, text) in texts.flatMap({ key, forms in forms.map { (key, $0) } }) {
                 XCTAssertFalse(text.isEmpty, "\(language): \(key)")
                 let given = arguments(key)
                 for (place, type) in arguments(text) {
@@ -42,6 +52,15 @@ final class LocalizationTests: XCTestCase {
                 }
             }
         }
+    }
+
+    func testUkrainianCountsHaveThreeForms() throws {
+        let folder = Self.mac.appending(path: "Resources/uk.lproj")
+        let bundle = try XCTUnwrap(Bundle(url: folder))
+        let shown = [1, 21, 3, 24, 5, 12, 100].map { count in
+            String(format: bundle.localizedString(forKey: "%lld items", value: nil, table: nil), locale: Locale(identifier: "uk"), count)
+        }
+        XCTAssertEqual(shown, ["1 елемент", "21 елемент", "3 елементи", "24 елементи", "5 елементів", "12 елементів", "100 елементів"])
     }
 
     @MainActor func testTheLanguageSettingKeepsAChoiceAndReturnsToTheSystem() throws {

@@ -24,7 +24,6 @@
 "%@ · Idle" = "%@ · Đang chờ";
 "%@, %lld open" = "%@, %lld đang mở";
 "%@, %lld open, %@ done" = "%@, %lld đang mở, đã xong %@";
-"%@s" = "%@";
 "%@s show" = "Hiện %@";
 "%lld items" = "%lld hạng mục";
 "%lld labels" = "%lld nhãn";
@@ -781,3 +780,7 @@
 "Open (count)" = "Đang mở";
 "Language" = "Ngôn ngữ";
 "Changes the next time OpenBoard opens." = "Thay đổi vào lần mở OpenBoard tiếp theo.";
+"%lld tasks" = "%lld công việc";
+"%lld features" = "%lld tính năng";
+"%lld improvements" = "%lld cải tiến";
+"%lld bugs" = "%lld lỗi";

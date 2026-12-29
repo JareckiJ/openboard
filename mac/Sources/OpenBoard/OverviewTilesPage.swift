@@ -233,7 +233,7 @@ private struct TileLegend: View {
                     ForEach(kinds, id: \.self) { kind in
                         part(.kind(kind)) {
                             TileSwatch(kind: kind, status: .done, tone: tones.sample(kind), look: tones.look, side: 20)
-                            Text("\(report.tasks.count { $0.kind == kind }) \(name(kind, report.tasks.count { $0.kind == kind }))")
+                            Text(verbatim: counted(kind, report.tasks.count { $0.kind == kind }))
                         }
                     }
                 }
@@ -269,8 +269,14 @@ private struct TileLegend: View {
         .font(.system(size: 13))
     }
 
-    private func name(_ kind: TaskKind, _ count: Int) -> String {
-        count == 1 ? kind.title.lowercased() : String(localized: "\(kind.title.lowercased())s")
+    private func counted(_ kind: TaskKind, _ count: Int) -> String {
+        if count == 1 { return "1 \(kind.title.lowercased())" }
+        return switch kind {
+        case .task: String(localized: "\(count) tasks")
+        case .feature: String(localized: "\(count) features")
+        case .improvement: String(localized: "\(count) improvements")
+        case .bug: String(localized: "\(count) bugs")
+        }
     }
 
     private func words(_ status: TaskStatus) -> String {

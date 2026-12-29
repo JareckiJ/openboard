@@ -75,7 +75,7 @@ fn format_size(bytes: i64) -> String {
     };
     match lang() {
         Lang::English => text,
-        Lang::Portuguese | Lang::Vietnamese => text.replace('.', ","),
+        Lang::Portuguese | Lang::Ukrainian | Lang::Vietnamese => text.replace('.', ","),
     }
 }
 

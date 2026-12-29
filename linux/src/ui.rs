@@ -305,21 +305,37 @@ const PORTUGUESE_MONTHS: [&str; 12] = [
 ];
 const PORTUGUESE_WEEKDAYS: [&str; 7] =
     ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"];
+const UKRAINIAN_MONTHS: [(&str, &str); 12] = [
+    ("січня", "січ."),
+    ("лютого", "лют."),
+    ("березня", "бер."),
+    ("квітня", "квіт."),
+    ("травня", "трав."),
+    ("червня", "черв."),
+    ("липня", "лип."),
+    ("серпня", "серп."),
+    ("вересня", "вер."),
+    ("жовтня", "жовт."),
+    ("листопада", "лист."),
+    ("грудня", "груд."),
+];
+const UKRAINIAN_WEEKDAYS: [&str; 7] = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"];
 const VIETNAMESE_WEEKDAYS: [&str; 7] = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
 
-/// "Nov 27", "27 de nov.", or "27 thg 11".
+/// "Nov 27", "27 de nov.", "27 лист.", or "27 thg 11".
 fn short_day(day: &glib::DateTime) -> String {
     match lang() {
         Lang::English => format!("{} {}", &ENGLISH_MONTHS[day.month() as usize - 1][..3], day.day_of_month()),
         Lang::Portuguese => {
             format!("{} de {}.", day.day_of_month(), &PORTUGUESE_MONTHS[day.month() as usize - 1][..3])
         }
+        Lang::Ukrainian => format!("{} {}", day.day_of_month(), UKRAINIAN_MONTHS[day.month() as usize - 1].1),
         Lang::Vietnamese => format!("{} thg {}", day.day_of_month(), day.month()),
     }
 }
 
-/// "Friday, November 27, 2026", "sexta-feira, 27 de novembro de 2026", or "Thứ Sáu, ngày 27 tháng 11
-/// năm 2026".
+/// "Friday, November 27, 2026", "sexta-feira, 27 de novembro de 2026", "п’ятниця, 27 листопада
+/// 2026 р.", or "Thứ Sáu, ngày 27 tháng 11 năm 2026".
 pub fn long_day(day: &glib::DateTime) -> String {
     let weekday = day.day_of_week() as usize - 1;
     match lang() {
@@ -330,6 +346,10 @@ pub fn long_day(day: &glib::DateTime) -> String {
         Lang::Portuguese => {
             let month = PORTUGUESE_MONTHS[day.month() as usize - 1];
             format!("{}, {} de {month} de {}", PORTUGUESE_WEEKDAYS[weekday], day.day_of_month(), day.year())
+        }
+        Lang::Ukrainian => {
+            let month = UKRAINIAN_MONTHS[day.month() as usize - 1].0;
+            format!("{}, {} {month} {} р.", UKRAINIAN_WEEKDAYS[weekday], day.day_of_month(), day.year())
         }
         Lang::Vietnamese => {
             let weekday = VIETNAMESE_WEEKDAYS[weekday];
@@ -349,7 +369,8 @@ pub fn due_text(day: &str) -> String {
     parse_day(day).map(|day| short_day(&day)).unwrap_or_else(|| day.to_string())
 }
 
-/// "Nov 27, 2026 at 14:05", "27 de nov. de 2026 às 14:05", or "27 thg 11 năm 2026 lúc 14:05".
+/// "Nov 27, 2026 at 14:05", "27 de nov. de 2026 às 14:05", "27 лист. 2026 р. о 14:05", or
+/// "27 thg 11 năm 2026 lúc 14:05".
 pub fn stamp(millis: i64) -> String {
     let Ok(at) = glib::DateTime::from_unix_local(millis / 1000) else { return String::new() };
     match lang() {
@@ -357,6 +378,7 @@ pub fn stamp(millis: i64) -> String {
         Lang::Portuguese => {
             format!("{} de {} às {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute())
         }
+        Lang::Ukrainian => format!("{} {} р. о {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::Vietnamese => format!("{} năm {} lúc {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
     }
 }
@@ -1154,7 +1176,7 @@ fn draw_icon(name: &str, cr: &cairo::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::l10n::tests::{in_portuguese, in_vietnamese};
+    use crate::l10n::tests::{in_portuguese, in_ukrainian, in_vietnamese};
 
     #[test]
     fn colors_parse_mix_and_print() {
@@ -1246,6 +1268,16 @@ mod tests {
         assert_eq!(due_text("2020-05-01"), "May 1");
         assert_eq!(long_day(&at), "Monday, December 28, 2026");
         assert_eq!(stamp(at.to_unix() * 1000), "Dec 28, 2026 at 14:05");
+    }
+
+    #[test]
+    fn ukrainian_dates_use_their_own_words_and_order() {
+        let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
+        in_ukrainian(|| {
+            assert_eq!(due_text("2020-05-01"), "1 трав.");
+            assert_eq!(long_day(&at), "понеділок, 28 грудня 2026 р.");
+            assert_eq!(stamp(at.to_unix() * 1000), "28 груд. 2026 р. о 14:05");
+        });
     }
 
     #[test]

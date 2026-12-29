@@ -41,7 +41,7 @@ public class LocalizationTests : IDisposable
         var english = L10n.ReadResourceSet(CultureInfo.InvariantCulture);
         Assert.NotEmpty(english);
 
-        foreach (var tag in new[] { "ar", "es", "zh-Hans", "pt-BR", "vi" })
+        foreach (var tag in new[] { "ar", "es", "zh-Hans", "pt-BR", "vi", "uk" })
         {
             var localized = L10n.ReadResourceSet(CultureInfo.GetCultureInfo(tag));
             Assert.Equal(Installed(tag), localized.Count > 0);
@@ -173,7 +173,8 @@ public class LocalizationTests : IDisposable
     [Theory]
     [InlineData("pt-BR", "pt-PT", "Cancelar", "13 dez")]
     [InlineData("vi", "vi-VN", "Hủy", "13 thg 12")]
-    public void PortugueseAndVietnameseFollowWindowsAndShowTheirTexts(string tag, string region, string cancel, string date)
+    [InlineData("uk", "uk-UA", "Скасувати", "13 груд")]
+    public void AddedLanguagesFollowWindowsAndShowTheirTexts(string tag, string region, string cancel, string date)
     {
         Assert.Contains(L10n.Supported, option => option.Tag == tag);
         Assert.Equal(tag, L10n.ResolveTag("system", CultureInfo.GetCultureInfo(region)));
@@ -182,6 +183,19 @@ public class LocalizationTests : IDisposable
         Assert.False(L10n.IsRtl);
         Assert.Equal(cancel, L10n.Get("Common_Cancel"));
         Assert.StartsWith(date, Day.ShortDate(new DateTime(DateTime.Today.Year, 12, 13)), StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(L10n.MissingKeys);
+    }
+
+    [Fact]
+    public void UkrainianCountsHaveThreeForms()
+    {
+        L10n.ApplySetting("uk");
+        var shown = new long[] { 0, 1, 2, 5, 11, 12, 21, 24, 111 }.Select(count => L10n.Plural("Count_Item", count));
+        Assert.Equal(new[]
+        {
+            "0 елементів", "1 елемент", "2 елементи", "5 елементів", "11 елементів", "12 елементів", "21 елемент",
+            "24 елементи", "111 елементів",
+        }, shown);
         Assert.Empty(L10n.MissingKeys);
     }
 

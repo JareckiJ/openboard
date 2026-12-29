@@ -35,6 +35,7 @@ public static class L10n
         new AppLanguageOption("es", "Español", false),
         new AppLanguageOption("pt-BR", "Português (Brasil)", false),
         new AppLanguageOption("vi", "Tiếng Việt", false),
+        new AppLanguageOption("uk", "Українська", false),
         new AppLanguageOption("zh-Hans", "简体中文", false),
     }.Where(option => option.Tag is SystemTag or "en" ||
         Manager.GetResourceSet(CultureInfo.GetCultureInfo(option.Tag), true, false) is not null).ToArray();
@@ -96,6 +97,7 @@ public static class L10n
         if (lower == "es" || lower.StartsWith("es-", StringComparison.Ordinal)) return "es";
         if (lower == "pt" || lower.StartsWith("pt-", StringComparison.Ordinal)) return "pt-BR";
         if (lower == "vi" || lower.StartsWith("vi-", StringComparison.Ordinal)) return "vi";
+        if (lower == "uk" || lower.StartsWith("uk-", StringComparison.Ordinal)) return "uk";
         return "en";
     }
 
@@ -202,7 +204,7 @@ public static class L10n
         return string.Format(activeCulture, template, all);
     }
 
-    /// CLDR cardinal plural rules for supported languages (Arabic 6-form, Chinese other only, the rest 2-form).
+    /// CLDR cardinal plural rules for supported languages (Arabic 6-form, Ukrainian 3-form, Chinese other only, the rest 2-form).
     public static PluralCategory SelectPluralCategory(string twoLetterIso, long count)
     {
         var n = Math.Abs(count);
@@ -215,6 +217,16 @@ public static class L10n
             if (mod100 is >= 3 and <= 10) return PluralCategory.Few;
             if (mod100 is >= 11 and <= 99) return PluralCategory.Many;
             return PluralCategory.Other;
+        }
+        if (twoLetterIso == "uk")
+        {
+            return (n % 10, n % 100) switch
+            {
+                (_, >= 11 and <= 14) => PluralCategory.Many,
+                (1, _) => PluralCategory.One,
+                (>= 2 and <= 4, _) => PluralCategory.Few,
+                _ => PluralCategory.Many,
+            };
         }
         if (twoLetterIso == "zh") return PluralCategory.Other;
         return n == 1 ? PluralCategory.One : PluralCategory.Other;

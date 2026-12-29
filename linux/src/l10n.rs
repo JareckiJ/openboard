@@ -8,23 +8,27 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use gtk4::glib;
 
 mod pt_br;
+mod uk;
 mod vi;
 
 use pt_br::PT_BR;
+use uk::UK;
 use vi::VI;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Lang {
     English,
     Portuguese,
+    Ukrainian,
     Vietnamese,
 }
 
 /// Every language as Settings lists it: the code its settings file keeps, and its name in its own words.
-pub const LANGUAGES: [(Lang, &str, &str); 3] = [
+pub const LANGUAGES: [(Lang, &str, &str); 4] = [
     (Lang::English, "en", "English"),
     (Lang::Portuguese, "pt_BR", "Português (Brasil)"),
     (Lang::Vietnamese, "vi", "Tiếng Việt"),
+    (Lang::Ukrainian, "uk", "Українська"),
 ];
 
 /// The place in `LANGUAGES` of the one shown; English until `choose`.
@@ -54,6 +58,7 @@ fn detect<'a>(names: impl IntoIterator<Item = &'a str>) -> Lang {
         .into_iter()
         .find_map(|name| match name.split(['_', '.', '@']).next() {
             Some("pt") => Some(Lang::Portuguese),
+            Some("uk") => Some(Lang::Ukrainian),
             Some("vi") => Some(Lang::Vietnamese),
             Some("en" | "C") => Some(Lang::English),
             _ => None,
@@ -80,21 +85,41 @@ macro_rules! tr {
 }
 pub(crate) use tr;
 
-/// A count with its noun, singular only for 1: `plural!(count, "{0} project", "{0} projects")`.
+/// A count with its noun, singular only for 1: `plural!(count, "{0} project", "{0} projects")`. The
+/// second text may have several forms in a language's table (see `form`).
 macro_rules! plural {
-    ($count:expr, $one:literal, $other:literal) => {
-        if $count == 1 { $crate::l10n::tr!($one, $count) } else { $crate::l10n::tr!($other, $count) }
-    };
+    ($count:expr, $one:literal, $other:literal) => {{
+        let count = $count;
+        if count == 1 {
+            $crate::l10n::tr!($one, count)
+        } else {
+            let text = $crate::l10n::pick($other, const { $crate::l10n::places($other, 1) });
+            $crate::l10n::fill($crate::l10n::form(text, count as u64), &[&count])
+        }
+    }};
 }
 pub(crate) use plural;
 
 /// `places` is where the text is in each table, from `places`.
-pub fn pick(english: &'static str, places: [usize; 2]) -> &'static str {
+pub fn pick(english: &'static str, places: [usize; 3]) -> &'static str {
     match lang() {
         Lang::English => english,
         Lang::Portuguese => PT_BR[places[0]].1,
         Lang::Vietnamese => VI[places[1]].1,
+        Lang::Ukrainian => UK[places[2]].1,
     }
+}
+
+/// The form of a counted text for `count`: a table gives one, or Ukrainian's three as
+/// "for 1, 21, 31|for 2 to 4, 22 to 24|for the rest".
+pub fn form(text: &'static str, count: u64) -> &'static str {
+    let place = match (count % 10, count % 100) {
+        (_, 11..=14) => 2,
+        (1, _) => 0,
+        (2..=4, _) => 1,
+        _ => 2,
+    };
+    text.split('|').nth(place).unwrap_or(text)
 }
 
 /// Puts `values` in place of `{0}`, `{1}`, and so on. Braces inside a value stay as they are.
@@ -110,9 +135,9 @@ pub fn fill(text: &str, values: &[&dyn Display]) -> String {
 }
 
 /// The place of `key` in each table, looked up while compiling.
-pub const fn places(key: &str, values: usize) -> [usize; 2] {
+pub const fn places(key: &str, values: usize) -> [usize; 3] {
     assert!(placeholders(key) == values, "the values don't match the text's placeholders");
-    [place(PT_BR, key), place(VI, key)]
+    [place(PT_BR, key), place(VI, key), place(UK, key)]
 }
 
 const fn place(table: &[(&str, &str)], key: &str) -> usize {
@@ -163,6 +188,10 @@ pub mod tests {
         shown_in(Lang::Vietnamese, f)
     }
 
+    pub fn in_ukrainian<T>(f: impl FnOnce() -> T) -> T {
+        shown_in(Lang::Ukrainian, f)
+    }
+
     fn shown_in<T>(lang: Lang, f: impl FnOnce() -> T) -> T {
         LANG.set(Some(lang));
         let shown = f();
@@ -178,6 +207,7 @@ pub mod tests {
         assert_eq!(of(&["fr_FR", "fr", "pt_BR", "en", "C"]), Lang::Portuguese);
         assert_eq!(of(&["vi_VN.UTF-8", "vi_VN", "vi", "C"]), Lang::Vietnamese);
         assert_eq!(of(&["fr_FR", "vi_VN", "pt_BR", "C"]), Lang::Vietnamese);
+        assert_eq!(of(&["uk_UA.UTF-8", "uk_UA", "uk", "C"]), Lang::Ukrainian);
         assert_eq!(of(&["en_US.UTF-8", "en", "pt_BR", "C"]), Lang::English);
         assert_eq!(of(&["C", "pt"]), Lang::English);
         assert_eq!(of(&["de_DE", "ptx"]), Lang::English);
@@ -223,12 +253,19 @@ pub mod tests {
             in_vietnamese(|| [0, 1, 2].map(shown)),
             ["0 hạng mục công việc", "1 hạng mục công việc", "2 hạng mục công việc"]
         );
+        // Ukrainian has three.
+        for (form, counts) in [("елемент", [1, 21, 101]), ("елементи", [2, 34, 102]), ("елементів", [0, 11, 112])]
+        {
+            for count in counts {
+                assert!(in_ukrainian(|| shown(count)).ends_with(&format!(" {form}")), "{count}");
+            }
+        }
     }
 
     /// `fill` counts on the same placeholders, and menus trim or keep a closing "…" in every language.
     #[test]
     fn every_translation_keeps_placeholders_and_ellipsis() {
-        for table in [PT_BR, VI] {
+        for table in [PT_BR, VI, UK] {
             for (at, (key, translated)) in table.iter().enumerate() {
                 let english = key.split('|').next().unwrap();
                 let holes = |text: &str| {
@@ -236,12 +273,15 @@ pub mod tests {
                     found.sort();
                     found
                 };
-                assert_eq!(holes(english), holes(translated), "{key}");
                 let values = vec![&"" as &dyn Display; placeholders(english)];
                 fill(english, &values);
-                fill(translated, &values);
-                assert_eq!(english.ends_with('…'), translated.ends_with('…'), "{key}");
-                assert!(!translated.is_empty(), "{key}");
+                for form in translated.split('|') {
+                    assert_eq!(holes(english), holes(form), "{key}");
+                    fill(form, &values);
+                    assert_eq!(english.ends_with('…'), form.ends_with('…'), "{key}");
+                    assert!(!form.is_empty(), "{key}");
+                }
+                assert!(matches!(translated.split('|').count(), 1 | 3), "{key}");
                 assert!(table[..at].iter().all(|(other, _)| other != key), "{key} is there twice");
             }
             assert_eq!(table.len(), PT_BR.len(), "a text no other language has");
