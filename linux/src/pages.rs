@@ -632,7 +632,7 @@ fn items_bar(app: &A, s: &State) -> gtk::Box {
         row.append(&ui::glyph(Glyph::Icon("close"), 12));
         trailing.push(ui::button(&row, "pill on", tr!("Show every work item"), move || a.go(View::Items)).upcast());
     }
-    for (list, icon, title) in [(false, "kanban", "Kanban"), (true, "list", tr!("List"))] {
+    for (list, icon, title) in [(false, "kanban", tr!("Kanban")), (true, "list", tr!("List"))] {
         let a = app.clone();
         let row = ui::hbox(6);
         row.append(&ui::icon(icon));

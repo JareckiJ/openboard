@@ -635,7 +635,7 @@
 "Show on Board" = "Показати на дошці";
 "Show on cards" = "Показувати на картках";
 "Show only %@" = "Показати лише %@";
-"Show the Backlog as the first Kanban column" = "Показувати беклог як першу колонку Kanban";
+"Show the Backlog as the first Kanban column" = "Показувати беклог як першу колонку канбану";
 "Show the hidden sidebar when pointing at the left edge" = "Показувати приховану бічну панель, коли вказівник біля лівого краю";
 "Sidebar" = "Бічна панель";
 "Sidebar and window" = "Бічна панель і вікно";
@@ -773,3 +773,4 @@
 "two" = "2";
 "“%@” is done" = "«%@» – виконано";
 "“%@” is missing from the attachments folder." = "«%@» немає в папці вкладень.";
+"Kanban" = "Канбан";

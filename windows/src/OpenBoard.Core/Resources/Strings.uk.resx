@@ -1524,7 +1524,7 @@
     <value>Модуль</value>
   </data>
   <data name="Setting_ShowBacklogColumn" xml:space="preserve">
-    <value>Показувати беклог як першу колонку Kanban</value>
+    <value>Показувати беклог як першу колонку канбану</value>
   </data>
   <data name="Setting_DoneDisplay" xml:space="preserve">
     <value>Колонки «Готово»</value>
@@ -1677,7 +1677,7 @@
     <value>Останній переглянутий проєкт</value>
   </data>
   <data name="Opt_Layout_Kanban" xml:space="preserve">
-    <value>Kanban</value>
+    <value>Канбан</value>
   </data>
   <data name="Opt_Layout_List" xml:space="preserve">
     <value>Список</value>
@@ -1740,7 +1740,7 @@
     <value>Фокус</value>
   </data>
   <data name="Board_AccessibleName" xml:space="preserve">
-    <value>Дошка Kanban</value>
+    <value>Канбан-дошка</value>
     <comment>Screen reader name of the board.</comment>
   </data>
   <data name="Board_NewTaskTip" xml:space="preserve">

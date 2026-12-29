@@ -151,6 +151,7 @@ pub const VI: &[(&str, &str)] = &[
     ("Last 30 days", "30 ngày gần nhất"),
     ("All work items", "Tất cả hạng mục công việc"),
     ("Show every work item", "Hiển thị mọi hạng mục công việc"),
+    ("Kanban", "Kanban"),
     ("List", "Danh sách"),
     ("Add work item", "Thêm hạng mục"),
     ("New work item here", "Hạng mục công việc mới tại đây"),

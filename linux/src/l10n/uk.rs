@@ -152,6 +152,7 @@ pub const UK: &[(&str, &str)] = &[
     ("Last 30 days", "Останні 30 днів"),
     ("All work items", "Усі робочі елементи"),
     ("Show every work item", "Показати всі робочі елементи"),
+    ("Kanban", "Канбан"),
     ("List", "Список"),
     ("Add work item", "Додати робочий елемент"),
     ("New work item here", "Новий робочий елемент тут"),
@@ -300,7 +301,7 @@ pub const UK: &[(&str, &str)] = &[
     // Ctrl K
     ("Search work items, projects, and commands", "Пошук елементів, проєктів і команд"),
     ("Go to Home", "Перейти на головну"),
-    ("Show as Kanban", "Показати як Kanban"),
+    ("Show as Kanban", "Показати як канбан"),
     ("Show as List", "Показати списком"),
     ("Hide or show the sidebar", "Сховати або показати бічну панель"),
     ("Configure connectors…", "Налаштувати конектори…"),

@@ -154,6 +154,7 @@ pub const PT_BR: &[(&str, &str)] = &[
     ("Last 30 days", "Últimos 30 dias"),
     ("All work items", "Todos os itens de trabalho"),
     ("Show every work item", "Mostrar todos os itens de trabalho"),
+    ("Kanban", "Kanban"),
     ("List", "Lista"),
     ("Add work item", "Adicionar item"),
     ("New work item here", "Novo item de trabalho aqui"),
