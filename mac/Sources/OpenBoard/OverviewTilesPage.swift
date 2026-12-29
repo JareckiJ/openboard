@@ -24,10 +24,11 @@ struct ProjectReport {
         let start = switch done {
         case 0: total == 1 ? String(localized: "One thing to do, not done yet.") : String(localized: "\(Self.capital(total)) things to do, none of them done yet.")
         case total: total == 1 ? String(localized: "The one thing here is done.") : String(localized: "All \(HomeAgenda.count(total)) things are done.")
-        default: String(localized: "\(Self.capital(done)) of \(HomeAgenda.count(total)) things \(done == 1 ? "is" : "are") done.")
+        default: done == 1 ? String(localized: "One of \(HomeAgenda.count(total)) things is done.")
+            : String(localized: "\(Self.capital(done)) of \(HomeAgenda.count(total)) things are done.")
         }
         var rest: [String] = []
-        if !late.isEmpty { rest.append(String(localized: "\(HomeAgenda.count(late.count)) \(late.count == 1 ? "is" : "are") late")) }
+        if !late.isEmpty { rest.append(late.count == 1 ? String(localized: "one is late") : String(localized: "\(HomeAgenda.count(late.count)) are late")) }
         let held = tasks.filter { $0.agentSession == .working }
         if let task = held.first {
             rest.append(held.count == 1 ? String(localized: "\(HomeAgenda.name(ofAgentOn: task)) is working on “\(task.title)”") : String(localized: "agents are working on \(HomeAgenda.count(held.count))"))
@@ -352,7 +353,7 @@ struct OverviewDetails: View {
         let queue = HomeAgenda(tasks: model.tasks, projectIDs: [project.id]).queue
         if !queue.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                heading("Coming up")
+                heading(String(localized: "Coming up"))
                 HomeList(tasks: queue, limit: 5) { task in
                     let isLate = TileFilter.late.matches(task), agent = HomeAgenda.agentNote(task)
                     HomeRow(model: model, task: task, circle: isLate ? .red : task.status == .doing ? .orange : .secondary,
@@ -368,7 +369,7 @@ struct OverviewDetails: View {
         let done = report.tasks.filter { $0.status == .done }.sorted { ($0.completedAt ?? 0) > ($1.completedAt ?? 0) }
         if !done.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                heading("Finished lately")
+                heading(String(localized: "Finished lately"))
                 HomeList(tasks: done, limit: 3) { task in
                     Button {
                         model.openBeside(task)
@@ -396,7 +397,7 @@ struct OverviewDetails: View {
 
     private var modules: some View {
         VStack(alignment: .leading, spacing: 4) {
-            heading("Modules")
+            heading(String(localized: "Modules"))
             if model.modules.filter({ !$0.archived }).isEmpty {
                 empty(String(localized: "Group the work into parts, like Launch or Blog."), String(localized: "New Module…")) { model.isCreatingModule = true }
             }
@@ -410,7 +411,7 @@ struct OverviewDetails: View {
                         HStack {
                             Text(module.name).lineLimit(1)
                             Spacer(minLength: 8)
-                            Text(tasks.isEmpty ? "empty" : String(localized: "\(done) of \(tasks.count)")).font(.system(size: 13)).foregroundStyle(.secondary)
+                            Text(tasks.isEmpty ? String(localized: "empty") : String(localized: "\(done) of \(tasks.count)")).font(.system(size: 13)).foregroundStyle(.secondary)
                         }
                         .font(.system(size: 14.5))
                         ModuleBar(tasks: tasks, color: tones.color(ofModule: module.id))
@@ -430,7 +431,7 @@ struct OverviewDetails: View {
 
     private var labels: some View {
         VStack(alignment: .leading, spacing: 2) {
-            heading("Labels")
+            heading(String(localized: "Labels"))
             if model.labels.isEmpty {
                 empty(String(localized: "Mark work that belongs together, like Design."), String(localized: "Add Labels…")) { model.projectBeingEdited = project }
             }

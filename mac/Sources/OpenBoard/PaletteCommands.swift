@@ -99,7 +99,7 @@ struct PaletteCommand: Identifiable {
             let foldable = model.foldableLanes
             for lane in foldable {
                 let isFolded = model.isFolded(lane)
-                commands.append(PaletteCommand(id: "fold-\(lane.id)", title: String(localized: "\(isFolded ? "Unfold" : "Fold") \(lane.name)"),
+                commands.append(PaletteCommand(id: "fold-\(lane.id)", title: isFolded ? String(localized: "Unfold \(lane.name)") : String(localized: "Fold \(lane.name)"),
                                                symbol: isFolded ? "chevron.right" : "chevron.down",
                                                shortcut: lane.status == .backlog ? "⌥⌘B" : nil,
                                                keywords: "lane column board collapse hide show") {
@@ -143,7 +143,7 @@ struct PaletteCommand: Identifiable {
                 PaletteCommand(id: "task-done", title: String(localized: "Mark \(id) as Done"), symbol: "checkmark.circle", shortcut: "⌘↩",
                                keywords: "complete finish close") { $0.setStatus(.done, of: task) },
                 PaletteCommand(id: "task-pin", title: model.isPinned(.task, task.id, in: task.projectId)
-                                   ? "Unpin \(id) from Sidebar" : "Pin \(id) to Sidebar",
+                                   ? String(localized: "Unpin \(id) from Sidebar") : String(localized: "Pin \(id) to Sidebar"),
                                symbol: "pin", keywords: "task") { model in
                     if model.isPinned(.task, task.id, in: task.projectId) {
                         model.unpin(.task, task.id)

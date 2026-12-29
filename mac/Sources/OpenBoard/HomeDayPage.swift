@@ -168,7 +168,7 @@ private struct DayProjectHeading: View {
                     ProjectBadge(project: project, size: 26)
                     Text(project.name).font(.system(size: 18, weight: .semibold)).lineLimit(1)
                     Spacer(minLength: 8)
-                    Text(progress.total == 0 ? "empty" : String(localized: "\(progress.done) of \(progress.total) done")).font(.system(size: 13)).foregroundStyle(.secondary)
+                    Text(progress.total == 0 ? String(localized: "empty") : String(localized: "\(progress.done) of \(progress.total) done")).font(.system(size: 13)).foregroundStyle(.secondary)
                 }
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
@@ -218,7 +218,7 @@ private struct DayProject: View {
                     ProjectBadge(project: project, size: 20)
                     Text(project.name).font(.system(size: 15)).lineLimit(1)
                     Spacer(minLength: 6)
-                    Text(progress.total == 0 ? "empty" : open == 0 ? String(localized: "all done") : String(localized: "\(open) open"))
+                    Text(progress.total == 0 ? String(localized: "empty") : open == 0 ? String(localized: "all done") : String(localized: "\(open) open"))
                         .font(.system(size: 13)).foregroundStyle(.secondary)
                 }
                 GeometryReader { geometry in

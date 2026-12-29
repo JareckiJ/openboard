@@ -13,7 +13,7 @@ struct IconPicker: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                GlassTabs(selection: $tab, options: [(.emoji, "Emoji"), (.icon, "Icon")])
+                GlassTabs(selection: $tab, options: [(.emoji, String(localized: "Emoji")), (.icon, String(localized: "Icon"))])
                     .frame(width: 150)
                 Button {
                     icon = ""

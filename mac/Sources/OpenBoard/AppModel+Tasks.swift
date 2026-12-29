@@ -350,7 +350,7 @@ extension AppModel {
         var errors: [String] = []
         for url in urls {
             guard url.isFileURL else {
-                errors.append("Only local files can be attached.")
+                errors.append(String(localized: "Only local files can be attached."))
                 continue
             }
             let accessing = url.startAccessingSecurityScopedResource()

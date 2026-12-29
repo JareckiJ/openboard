@@ -157,7 +157,7 @@ private struct AttachmentRow: View {
             }
             .buttonStyle(.plain)
             .disabled(!isAvailable)
-            .help(isAvailable ? "Open \(attachment.filename)" : unavailableHelp)
+            .help(isAvailable ? String(localized: "Open \(attachment.filename)") : unavailableHelp)
 
             HStack(spacing: 4) {
                 Button {
@@ -169,7 +169,7 @@ private struct AttachmentRow: View {
                 .glassButton(circle: true)
                 .controlSize(.mini)
                 .disabled(!isAvailable)
-                .help(isAvailable ? "Open \(attachment.filename)" : unavailableHelp)
+                .help(isAvailable ? String(localized: "Open \(attachment.filename)") : unavailableHelp)
                 .accessibilityLabel("Open \(attachment.filename)")
 
                 Button {

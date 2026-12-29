@@ -71,7 +71,7 @@ struct OverviewStoryPage: View {
                 layout {
                     VStack(alignment: .leading, spacing: 0) {
                         if story.earlier > 0 {
-                            Button("Show \(story.earlier) earlier \(story.earlier == 1 ? "day" : "days")") {
+                            Button(story.earlier == 1 ? String(localized: "Show 1 earlier day") : String(localized: "Show \(story.earlier) earlier days")) {
                                 withAnimation(.snappy(duration: 0.25)) { showsEarlier = true }
                             }
                             .buttonStyle(.plain).font(.system(size: 13)).foregroundStyle(.secondary).padding(.leading, 128).padding(.bottom, 16)

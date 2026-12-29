@@ -206,8 +206,8 @@ struct HomeWeekPage: View {
 
     private var undated: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 40, alignment: .topLeading)], alignment: .leading, spacing: 26) {
-            section(String(localized: "In progress"), agenda.started, "Nothing else is in progress.")
-            section(String(localized: "Up next"), agenda.next, "Nothing is waiting in To Do.")
+            section(String(localized: "In progress"), agenda.started, String(localized: "Nothing else is in progress."))
+            section(String(localized: "Up next"), agenda.next, String(localized: "Nothing is waiting in To Do."))
             VStack(alignment: .leading, spacing: 4) {
                 Text("Projects").font(.system(size: 14, weight: .semibold)).padding(.bottom, 4)
                 ForEach(model.projects, id: \.id) { project in

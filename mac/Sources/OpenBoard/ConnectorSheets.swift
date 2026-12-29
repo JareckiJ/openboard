@@ -74,7 +74,7 @@ struct EveryPicker: View {
 
     private static let custom = "custom"
     private static let paces: [(String, UInt64, String)] = [
-        ("1m", 60, "Every minute"), ("5m", 300, "Every 5 minutes"), ("15m", 900, "Every 15 minutes"),
+        ("1m", 60, String(localized: "Every minute")), ("5m", 300, String(localized: "Every 5 minutes")), ("15m", 900, String(localized: "Every 15 minutes")),
         ("30m", 1800, String(localized: "Every 30 minutes")), ("1h", 3600, String(localized: "Every hour")), ("6h", 21_600, String(localized: "Every 6 hours")),
         ("1d", 86_400, String(localized: "Every day")),
     ]

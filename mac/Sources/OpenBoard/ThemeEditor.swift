@@ -112,7 +112,7 @@ private struct ModePicker: View {
     @Binding var mode: ThemeMode
 
     private let modes: [(ThemeMode, String, String)] = [
-        (.auto, "sparkles", "Follow the system"),
+        (.auto, "sparkles", String(localized: "Follow the system")),
         (.light, "sun.max", String(localized: "Light sidebar")),
         (.dark, "moon.stars", String(localized: "Dark sidebar")),
     ]

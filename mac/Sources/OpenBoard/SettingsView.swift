@@ -242,7 +242,7 @@ private struct AppearanceSettings: View {
                                 }
                         }
                         .buttonStyle(.plain)
-                        .help(choice == .system ? "Use the system accent color" : choice.title)
+                        .help(choice == .system ? String(localized: "Use the system accent color") : choice.title)
                     }
                 }
             }

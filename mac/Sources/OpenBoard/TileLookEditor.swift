@@ -68,8 +68,8 @@ struct TileLookEditor: View {
                         Button("Use Each Project's Own Color") { stored.single = "" }.controlSize(.small).disabled(stored.single.isEmpty)
                     }
                 case .module:
-                    hint(modules.isEmpty ? "This project has no modules, so its tiles keep the colors of their type."
-                         : "Every module has a shade near the project's color.")
+                    hint(modules.isEmpty ? String(localized: "This project has no modules, so its tiles keep the colors of their type.")
+                         : String(localized: "Every module has a shade near the project's color."))
                 }
             }
             .frame(height: Self.colorHeight, alignment: .top)
@@ -147,13 +147,13 @@ struct TileLookEditor: View {
                     .focusEffectDisabled()
                     .help(TilePictures.title(picture))
                     .accessibilityLabel("\(TilePictures.title(picture)) picture")
-                    .accessibilityValue(takesTurns ? place.map { "number \($0 + 1)" } ?? "" : "")
+                    .accessibilityValue(takesTurns ? place.map { String(localized: "number \($0 + 1)") } ?? "" : "")
                     .accessibilityAddTraits(place != nil ? .isSelected : [])
                 }
             }
             hint(takesTurns
-                 ? "Click to add or take away. \(kind.title)s take turns in the order they were made: 1, 2, and so on, then 1 again."
-                 : "Click a picture, and every \(name) shows it.")
+                 ? String(localized: "Click to add or take away. \(kind.title)s take turns in the order they were made: 1, 2, and so on, then 1 again.")
+                 : String(localized: "Click a picture, and every \(name) shows it."))
         }
     }
 

@@ -92,9 +92,9 @@ private struct OverviewCardsPage: View {
                 statusBreakdown
                 HStack(alignment: .top, spacing: 16) {
                     TaskListCard(model: model, title: String(localized: "Due soon"), symbol: "calendar", tasks: Array(dueSoon.prefix(8)),
-                                 empty: "Nothing due in the next 7 days.")
+                                 empty: String(localized: "Nothing due in the next 7 days."))
                     TaskListCard(model: model, title: String(localized: "Recently completed"), symbol: "checkmark.circle",
-                                 tasks: Array(recentlyDone.prefix(8)), empty: "Nothing finished yet.")
+                                 tasks: Array(recentlyDone.prefix(8)), empty: String(localized: "Nothing finished yet."))
                 }
                 HStack(alignment: .top, spacing: 16) {
                     labelsCard
@@ -166,7 +166,7 @@ private struct OverviewCardsPage: View {
     private var labelsCard: some View {
         Card(title: String(localized: "Labels"), symbol: "tag") {
             if model.labels.isEmpty {
-                EmptyLine(text: "No labels yet.", action: "Add Labels…") { model.projectBeingEdited = project }
+                EmptyLine(text: String(localized: "No labels yet."), action: String(localized: "Add Labels…")) { model.projectBeingEdited = project }
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(model.labels, id: \.id) { label in
@@ -195,7 +195,7 @@ private struct OverviewCardsPage: View {
     private var modulesCard: some View {
         Card(title: String(localized: "Modules"), symbol: "shippingbox") {
             if model.modules.isEmpty {
-                EmptyLine(text: "No modules yet.", action: "New Module…") { model.isCreatingModule = true }
+                EmptyLine(text: String(localized: "No modules yet."), action: String(localized: "New Module…")) { model.isCreatingModule = true }
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(model.modules, id: \.id) { module in

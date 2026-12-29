@@ -70,7 +70,8 @@ struct HomeAgenda {
         case (0, 0): String(localized: "Nothing is late and nothing is due today.")
         case (0, let due): String(localized: "\(Self.things(due)) due today.")
         case (let late, 0): String(localized: "\(Self.things(late)) late, and nothing is due today.")
-        case (let late, let due): String(localized: "\(Self.things(late)) late and \(Self.count(due)) \(due == 1 ? "is" : "are") due today.")
+        case (let late, let due): due == 1 ? String(localized: "\(Self.things(late)) late and one is due today.")
+                : String(localized: "\(Self.things(late)) late and \(Self.count(due)) are due today.")
         }
         let held = queue.filter { $0.agentSession == .working }
         guard let first = held.first else { return dates }
@@ -80,7 +81,7 @@ struct HomeAgenda {
     }
 
     private static func things(_ count: Int) -> String {
-        let words = String(localized: "\(self.count(count)) \(count == 1 ? "thing is" : "things are")")
+        let words = count == 1 ? String(localized: "one thing is") : String(localized: "\(self.count(count)) things are")
         return words.prefix(1).uppercased() + words.dropFirst()
     }
 

@@ -150,7 +150,7 @@ struct OverviewMapPage: View {
     private func name(of row: MapRow) -> String {
         switch row {
         case .module(let id): model.modules.first { $0.id == id }?.name ?? ""
-        case .noModule: "No module"
+        case .noModule: String(localized: "No module")
         case .kind(let kind): kind.title
         }
     }

@@ -556,10 +556,10 @@ private struct ChangeRow: View {
     private var source: String? {
         let who = change.actor.isEmpty ? nil : change.actor
         let outcome: String? = switch change.outcome {
-        case "applied": "synced"
+        case "applied": String(localized: "synced")
         case "older": String(localized: "not applied: a newer edit won")
-        case "refused": "refused"
-        case "renumbered": "renumbered"
+        case "refused": String(localized: "refused")
+        case "renumbered": String(localized: "renumbered")
         default: nil
         }
         let parts = [who, outcome].compactMap(\.self)
@@ -820,7 +820,7 @@ private struct OutsideLinkChips: View {
                         if let url = URL(string: link.url), !link.url.isEmpty { NSWorkspace.shared.open(url) }
                     } label: {
                         Label {
-                            Text("\(link.connector) \(link.outsideId)")
+                            Text(verbatim: "\(link.connector) \(link.outsideId)")
                                 .lineLimit(1)
                         } icon: {
                             Image(systemName: link.url.isEmpty ? "link" : "arrow.up.right.square")
@@ -829,7 +829,7 @@ private struct OutsideLinkChips: View {
                     .glassButton()
                     .controlSize(.small)
                     .disabled(link.url.isEmpty)
-                    .help(link.url.isEmpty ? "Tied by \(link.connector)" : link.url)
+                    .help(link.url.isEmpty ? String(localized: "Tied by \(link.connector)") : link.url)
                     .contextMenu {
                         Button("Copy \(link.outsideId)") {
                             NSPasteboard.general.clearContents()
