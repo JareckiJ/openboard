@@ -926,7 +926,7 @@
     <value>Conta como</value>
   </data>
   <data name="Board_CountsAsLine1" xml:space="preserve">
-    <value>As tarefas desta coluna contam com este status</value>
+    <value>As tarefas desta coluna contam como este status</value>
   </data>
   <data name="Board_CountsAsLine2" xml:space="preserve">
     <value>no progresso, no Início e nas datas de conclusão.</value>
