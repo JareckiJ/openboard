@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use gtk4::glib;
 
+mod ar;
 mod pt_br;
 mod uk;
 mod vi;
@@ -15,6 +16,7 @@ mod vi;
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Lang {
     English,
+    Arabic,
     Portuguese,
     Ukrainian,
     Vietnamese,
@@ -22,7 +24,7 @@ pub enum Lang {
 
 type Table = &'static [(&'static str, &'static str)];
 
-const TABLES: [Table; 3] = [pt_br::PT_BR, uk::UK, vi::VI];
+const TABLES: [Table; 4] = [ar::AR, pt_br::PT_BR, uk::UK, vi::VI];
 
 /// Where a text is in each of `TABLES`.
 pub type Places = [usize; TABLES.len()];
@@ -33,6 +35,7 @@ pub const LANGUAGES: [(Lang, &str, &str); TABLES.len() + 1] = [
     (Lang::Portuguese, "pt_BR", "Português (Brasil)"),
     (Lang::Vietnamese, "vi", "Tiếng Việt"),
     (Lang::Ukrainian, "uk", "Українська"),
+    (Lang::Arabic, "ar", "العربية"),
 ];
 
 /// The place in `LANGUAGES` of the one shown; English until `choose`.
@@ -58,7 +61,7 @@ pub fn lang() -> Lang {
 
 /// Whether the shown language is written from the right, which mirrors the window.
 pub fn is_right_to_left() -> bool {
-    false
+    lang() == Lang::Arabic
 }
 
 /// Lays every window out in the shown language's direction, whatever the system's is. After GTK starts.
@@ -82,6 +85,7 @@ fn detect<'a>(names: impl IntoIterator<Item = &'a str>) -> Lang {
             Some("pt") => Some(Lang::Portuguese),
             Some("uk") => Some(Lang::Ukrainian),
             Some("vi") => Some(Lang::Vietnamese),
+            Some("ar") => Some(Lang::Arabic),
             Some("en" | "C") => Some(Lang::English),
             _ => None,
         })
@@ -131,9 +135,17 @@ pub fn pick(english: &'static str, places: Places) -> &'static str {
 }
 
 /// The form of a counted text for `count`, which isn't 1. A language with several has them in one
-/// entry: Ukrainian's "for 21, 31|for 2 to 4, 22 to 24|for the rest".
+/// entry: Ukrainian's "for 21, 31|for 2 to 4, 22 to 24|for the rest", Arabic's "for 0|for 2|for 3 to 10,
+/// 103 to 110|for 11 to 99|for the rest".
 pub fn form(text: &'static str, count: u64) -> &'static str {
     let place = match lang() {
+        Lang::Arabic => match (count, count % 100) {
+            (0, _) => 0,
+            (2, _) => 1,
+            (_, 3..=10) => 2,
+            (_, 11..=99) => 3,
+            _ => 4,
+        },
         Lang::Ukrainian => match (count % 10, count % 100) {
             (_, 11..=14) => 2,
             (1, _) => 0,
@@ -296,6 +308,7 @@ pub mod tests {
         for (lang, ..) in &LANGUAGES[1..] {
             let table = TABLES[*lang as usize - 1];
             let forms = match lang {
+                Lang::Arabic => 5,
                 Lang::Ukrainian => 3,
                 _ => 1,
             };
@@ -309,7 +322,9 @@ pub mod tests {
                 let values = vec![&"" as &dyn Display; placeholders(english)];
                 fill(english, &values);
                 for form in translated.split('|') {
-                    assert_eq!(holes(english), holes(form), "{key}");
+                    // Arabic says none and two without a number.
+                    let numberless = translated.contains('|') && *lang == Lang::Arabic && holes(form).is_empty();
+                    assert!(numberless || holes(english) == holes(form), "{key}");
                     fill(form, &values);
                     assert_eq!(english.ends_with('…'), form.ends_with('…'), "{key}");
                     assert!(!form.is_empty(), "{key}");

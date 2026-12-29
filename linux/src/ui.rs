@@ -320,12 +320,16 @@ const UKRAINIAN_MONTHS: [(&str, &str); 12] = [
     ("грудня", "груд."),
 ];
 const UKRAINIAN_WEEKDAYS: [&str; 7] = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"];
+const ARABIC_MONTHS: [&str; 12] =
+    ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const ARABIC_WEEKDAYS: [&str; 7] = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"];
 const VIETNAMESE_WEEKDAYS: [&str; 7] = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
 
 /// "Nov 27", "27 de nov.", "27 лист.", or "27 thg 11".
 fn short_day(day: &glib::DateTime) -> String {
     match lang() {
         Lang::English => format!("{} {}", &ENGLISH_MONTHS[day.month() as usize - 1][..3], day.day_of_month()),
+        Lang::Arabic => format!("{} {}", day.day_of_month(), ARABIC_MONTHS[day.month() as usize - 1]),
         Lang::Portuguese => {
             format!("{} de {}.", day.day_of_month(), &PORTUGUESE_MONTHS[day.month() as usize - 1][..3])
         }
@@ -342,6 +346,10 @@ pub fn long_day(day: &glib::DateTime) -> String {
         Lang::English => {
             let month = ENGLISH_MONTHS[day.month() as usize - 1];
             format!("{}, {month} {}, {}", ENGLISH_WEEKDAYS[weekday], day.day_of_month(), day.year())
+        }
+        Lang::Arabic => {
+            let month = ARABIC_MONTHS[day.month() as usize - 1];
+            format!("{}، {} {month} {}", ARABIC_WEEKDAYS[weekday], day.day_of_month(), day.year())
         }
         Lang::Portuguese => {
             let month = PORTUGUESE_MONTHS[day.month() as usize - 1];
@@ -375,6 +383,7 @@ pub fn stamp(millis: i64) -> String {
     let Ok(at) = glib::DateTime::from_unix_local(millis / 1000) else { return String::new() };
     match lang() {
         Lang::English => format!("{}, {} at {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
+        Lang::Arabic => format!("{} {}، {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::Portuguese => {
             format!("{} de {} às {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute())
         }
@@ -1294,6 +1303,16 @@ mod tests {
             assert_eq!(due_text("2020-05-01"), "1 трав.");
             assert_eq!(long_day(&at), "понеділок, 28 грудня 2026 р.");
             assert_eq!(stamp(at.to_unix() * 1000), "28 груд. 2026 р. о 14:05");
+        });
+    }
+
+    #[test]
+    fn arabic_dates_use_their_own_words_and_order() {
+        let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
+        shown_in(Lang::Arabic, || {
+            assert_eq!(due_text("2020-05-01"), "1 مايو");
+            assert_eq!(long_day(&at), "الاثنين، 28 ديسمبر 2026");
+            assert_eq!(stamp(at.to_unix() * 1000), "28 ديسمبر 2026، 14:05");
         });
     }
 
