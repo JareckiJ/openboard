@@ -58,6 +58,8 @@ private struct SearchPanelCard<Card: View>: View {
     var body: some View {
         card
             .frame(width: SearchPanelPlace.width)
+            // Its own height, also while the window still has the one for the results before.
+            .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { state.cardHeight = $0 }
             .scaleEffect(state.isShown ? 1 : 0.98, anchor: .top)
             .opacity(state.isShown ? 1 : 0)
@@ -118,8 +120,8 @@ nonisolated struct SearchPanelPlace {
 final class SearchPanelController: NSObject {
     /// Room for the shadow around the card.
     static let margin: CGFloat = 80
-    /// Taller than the card ever gets, so the window keeps one size while the results change.
-    private static let size = NSSize(width: SearchPanelPlace.width + 2 * margin, height: 760)
+    /// The window's size until the card is measured.
+    private static let size = NSSize(width: SearchPanelPlace.width + 2 * margin, height: 700)
 
     weak var anchor: NSView?
     var defaults: UserDefaults = .standard
@@ -217,8 +219,13 @@ final class SearchPanelController: NSObject {
 
     @objc func place() {
         guard isOpen, let panel, let corner = geometry?.topLeft(offset: offset) else { return }
-        let origin = NSPoint(x: (corner.x - Self.margin).rounded(), y: (corner.y + Self.margin - Self.size.height).rounded())
-        if panel.frame.origin != origin { panel.setFrameOrigin(origin) }
+        // Only as tall as the card, and not past the screen: a window that lies mostly on the display below
+        // belongs to that one, and macOS moves it.
+        let top = (corner.y + Self.margin).rounded()
+        let height = state.cardHeight > 0 ? state.cardHeight + 2 * Self.margin : Self.size.height
+        let bottom = max((top - height).rounded(), (anchor?.window?.screen ?? NSScreen.main)?.frame.minY ?? -.infinity)
+        let frame = NSRect(x: (corner.x - Self.margin).rounded(), y: bottom, width: Self.size.width, height: top - bottom)
+        if panel.frame != frame { panel.setFrame(frame, display: true) }
     }
 
     /// Moves the card to a distance from its starting place, with a tap of the trackpad as it snaps there.
@@ -239,9 +246,9 @@ final class SearchPanelController: NSObject {
     /// Takes a press that drags the panel, or one beside the card. A press that never moves goes on to the
     /// field or button under it, and so does one on typed text, which selects.
     private func mouseDown(_ event: NSEvent) -> Bool {
-        guard let panel, let geometry, NSRect(origin: .zero, size: Self.size).contains(event.locationInWindow) else { return false }
+        guard let panel, let geometry, NSRect(origin: .zero, size: panel.frame.size).contains(event.locationInWindow) else { return false }
         let x = event.locationInWindow.x - Self.margin
-        let y = Self.size.height - Self.margin - event.locationInWindow.y
+        let y = panel.frame.height - Self.margin - event.locationInWindow.y
         guard (0...SearchPanelPlace.width).contains(x), (0...state.cardHeight).contains(y) else {
             close()
             return true

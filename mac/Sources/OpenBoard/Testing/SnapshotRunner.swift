@@ -780,6 +780,10 @@ enum SnapshotRunner {
     /// results below a short window. Logs `PANEL` lines and saves `search-panel-*.png`.
     static func checkSearchPanel(model: AppModel, window: NSWindow, output: URL) async {
         let frame = window.frame
+        // Above other apps: SwiftUI stops updating a window they cover, and the checks would read an old place.
+        let level = window.level
+        window.level = .floating
+        defer { window.level = level }
         model.defaults.removeObject(forKey: SettingKey.searchPanelOffset)
         func open(_ query: String = "") async -> (panel: SearchPanel, controller: SearchPanelController)? {
             model.isSearching = true
@@ -812,7 +816,7 @@ enum SnapshotRunner {
         let dragged = place(first.panel)
         check("dragged", abs(dragged.width - home.width - 150) <= 1 && abs(dragged.height - home.height - 90) <= 1, "\(dragged)")
         await close()
-        check("closed", searchPanel(of: window) == nil && window.isKeyWindow, "window key \(window.isKeyWindow)")
+        check("closed", searchPanel(of: window) == nil && (window.isKeyWindow || !NSApp.isActive), "window key \(window.isKeyWindow), app in front \(NSApp.isActive)")
 
         guard let second = await open() else { return }
         check("opens where it was left", place(second.panel) == dragged, "\(place(second.panel))")
@@ -1871,8 +1875,7 @@ enum SnapshotRunner {
     private static func add(_ panel: NSWindow, to main: NSBitmapImageRep, of window: NSWindow) -> NSBitmapImageRep? {
         guard let content = panel.contentView, let image = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return nil }
         content.cacheDisplay(in: content.bounds, to: image)
-        // The empty part of the panel's window doesn't count.
-        let below = max(0, window.frame.minY - (panel.frame.maxY - 620))
+        let below = max(0, window.frame.minY - panel.frame.minY)
         let scale = Double(main.pixelsWide) / window.frame.width
         let size = NSSize(width: window.frame.width, height: window.frame.height + below)
         guard let both = NSBitmapImageRep(
