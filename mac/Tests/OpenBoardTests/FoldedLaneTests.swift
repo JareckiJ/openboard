@@ -4,7 +4,7 @@ import XCTest
 @testable import OpenBoard
 
 final class FoldedLaneTests: XCTestCase {
-    @MainActor func testFoldingIsRememberedAndHidesWhatWasOpen() throws {
+    @MainActor func testFoldingIsRememberedAndHidesWhatWasOpen() async throws {
         let board = try Board()
         defer { board.close() }
         let model = board.model

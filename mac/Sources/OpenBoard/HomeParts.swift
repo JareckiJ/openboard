@@ -97,7 +97,7 @@ private struct UndoBar: View {
 }
 
 /// A work item dragged to another day of the week, or to another place on the project's map.
-struct HomeDrag: Codable, Transferable {
+nonisolated struct HomeDrag: Codable, Transferable {
     let id: String
 
     static var transferRepresentation: some TransferRepresentation {
@@ -314,6 +314,7 @@ struct HomeField<S: InsettableShape>: ViewModifier {
     func body(content: Content) -> some View {
         let field = FieldColor(color, in: environment)
         let colored = content.foregroundStyle(.white).environment(\.colorScheme, .dark)
+        #if canImport(SwiftUI, _version: 7.0)
         if interfaceStyle == .glass, #available(macOS 26, *) {
             colored
                 .background {
@@ -328,6 +329,9 @@ struct HomeField<S: InsettableShape>: ViewModifier {
         } else {
             colored.background { shape.fill(field.base) }
         }
+        #else
+        colored.background { shape.fill(field.base) }
+        #endif
     }
 }
 
