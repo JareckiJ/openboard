@@ -74,7 +74,7 @@ fn format_size(bytes: i64) -> String {
         if mb < 10.0 { format!("{mb:.1} MB") } else { format!("{mb:.0} MB") }
     };
     match lang() {
-        Lang::Portuguese | Lang::Ukrainian | Lang::Vietnamese => text.replace('.', ","),
+        Lang::Portuguese | Lang::Spanish | Lang::Ukrainian | Lang::Vietnamese => text.replace('.', ","),
         _ => text,
     }
 }
