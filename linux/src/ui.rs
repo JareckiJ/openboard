@@ -272,8 +272,9 @@ pub fn parse_day(day: &str) -> Option<glib::DateTime> {
     glib::DateTime::from_local(y, m, d, 0, 0, 0.0).ok()
 }
 
-/// Portuguese names of our own: the system's may be missing or follow another language (LC_TIME).
-const MONTHS: [&str; 12] = [
+/// Names of our own: the system's may be missing or follow another language (LC_TIME). Weekdays
+/// start from Monday, day 1 in GLib.
+const PORTUGUESE_MONTHS: [&str; 12] = [
     "janeiro",
     "fevereiro",
     "março",
@@ -287,29 +288,34 @@ const MONTHS: [&str; 12] = [
     "novembro",
     "dezembro",
 ];
-/// From Monday, day 1 in GLib.
-const WEEKDAYS: [&str; 7] =
+const PORTUGUESE_WEEKDAYS: [&str; 7] =
     ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"];
+const VIETNAMESE_WEEKDAYS: [&str; 7] = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
 
-fn month(day: &glib::DateTime) -> &'static str {
-    MONTHS[day.month() as usize - 1]
-}
-
-/// "Nov 27", or "27 de nov.".
+/// "Nov 27", "27 de nov.", or "27 thg 11".
 fn short_day(day: &glib::DateTime) -> String {
     match lang() {
         Lang::English => day.format("%b %-d").map(|text| text.to_string()).unwrap_or_default(),
-        Lang::Portuguese => format!("{} de {}.", day.day_of_month(), &month(day)[..3]),
+        Lang::Portuguese => {
+            format!("{} de {}.", day.day_of_month(), &PORTUGUESE_MONTHS[day.month() as usize - 1][..3])
+        }
+        Lang::Vietnamese => format!("{} thg {}", day.day_of_month(), day.month()),
     }
 }
 
-/// "Friday, November 27, 2026", or "sexta-feira, 27 de novembro de 2026".
+/// "Friday, November 27, 2026", "sexta-feira, 27 de novembro de 2026", or "Thứ Sáu, ngày 27 tháng 11
+/// năm 2026".
 pub fn long_day(day: &glib::DateTime) -> String {
+    let weekday = day.day_of_week() as usize - 1;
     match lang() {
         Lang::English => day.format("%A, %B %-d, %Y").map(|text| text.to_string()).unwrap_or_default(),
         Lang::Portuguese => {
-            let weekday = WEEKDAYS[day.day_of_week() as usize - 1];
-            format!("{weekday}, {} de {} de {}", day.day_of_month(), month(day), day.year())
+            let month = PORTUGUESE_MONTHS[day.month() as usize - 1];
+            format!("{}, {} de {month} de {}", PORTUGUESE_WEEKDAYS[weekday], day.day_of_month(), day.year())
+        }
+        Lang::Vietnamese => {
+            let weekday = VIETNAMESE_WEEKDAYS[weekday];
+            format!("{weekday}, ngày {} tháng {} năm {}", day.day_of_month(), day.month(), day.year())
         }
     }
 }
@@ -325,7 +331,7 @@ pub fn due_text(day: &str) -> String {
     parse_day(day).map(|day| short_day(&day)).unwrap_or_else(|| day.to_string())
 }
 
-/// "Nov 27, 2026 at 14:05", or "27 de nov. de 2026 às 14:05".
+/// "Nov 27, 2026 at 14:05", "27 de nov. de 2026 às 14:05", or "27 thg 11 năm 2026 lúc 14:05".
 pub fn stamp(millis: i64) -> String {
     let Ok(at) = glib::DateTime::from_unix_local(millis / 1000) else { return String::new() };
     match lang() {
@@ -333,6 +339,7 @@ pub fn stamp(millis: i64) -> String {
         Lang::Portuguese => {
             format!("{} de {} às {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute())
         }
+        Lang::Vietnamese => format!("{} năm {} lúc {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
     }
 }
 
@@ -1129,7 +1136,7 @@ fn draw_icon(name: &str, cr: &cairo::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::l10n::tests::in_portuguese;
+    use crate::l10n::tests::{in_portuguese, in_vietnamese};
 
     #[test]
     fn colors_parse_mix_and_print() {
@@ -1226,6 +1233,20 @@ mod tests {
             assert_eq!(due_text("soon"), "soon");
             assert_eq!(stamp(at.to_unix() * 1000), "28 de dez. de 2026 às 14:05");
             assert_eq!(long_day(&at), "segunda-feira, 28 de dezembro de 2026");
+        });
+    }
+
+    #[test]
+    fn vietnamese_dates_use_their_own_words_and_order() {
+        let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
+        in_vietnamese(|| {
+            assert_eq!(due_text("2020-12-28"), "28 thg 12");
+            assert_eq!(due_text("2020-03-01"), "1 thg 3");
+            assert_eq!(due_text(&today()), "Hôm nay");
+            assert_eq!(due_text(&day_from_today(1)), "Ngày mai");
+            assert_eq!(due_text("soon"), "soon");
+            assert_eq!(stamp(at.to_unix() * 1000), "28 thg 12 năm 2026 lúc 14:05");
+            assert_eq!(long_day(&at), "Thứ Hai, ngày 28 tháng 12 năm 2026");
         });
     }
 }

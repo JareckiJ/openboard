@@ -198,7 +198,7 @@ Headline gaps:
 | Per-project theme editor (≤3 colors, Auto/Light/Dark, intensity, grain) | ✅ Arc-style dot field, live preview, saves on close | ✅ same editor; swatch pages unlabelled | ✅ same editor incl. live preview |
 | Theme tint scope (window+sidebar / sidebar only / off) | ✅ | ✅ | ❌ no setting; theme always tints window, sidebar, and page |
 | App icon picker, 10 styles × light/dark look | ✅ live Dock icon; Finder icon updates at next build | ✅ live window icon and matching Start Menu and taskbar shortcuts | ◐ name-only dropdown, no thumbnails; writes hicolor PNG |
-| Interface languages and right-to-left layout | ❌ English only | ❌ English only; `Resources/` has Arabic, Spanish, and Simplified Chinese text that nothing loads yet | ◐ English and Brazilian Portuguese, following the system language; no language setting or right-to-left layout; the core's error messages and emoji search words stay English |
+| Interface languages and right-to-left layout | ❌ English only | ❌ English only; `Resources/` has Arabic, Spanish, and Simplified Chinese text that nothing loads yet | ◐ English, Brazilian Portuguese, and Vietnamese, following the system language; no language setting or right-to-left layout; the core's error messages and emoji search words stay English |
 | Open at launch (Home or last project) | ✅ | ✅ | ◐ last project restored; no setting |
 | Settings storage | ✅ UserDefaults | ✅ `settings.json` beside the store | ✅ key=value file in XDG config |
 

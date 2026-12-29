@@ -62,6 +62,7 @@ fn field(title: &str, value: &impl IsA<gtk::Widget>) -> gtk::Box {
     label.set_width_chars(match lang() {
         Lang::English => 10,
         Lang::Portuguese => 15,
+        Lang::Vietnamese => 11,
     });
     row.append(&label);
     value.set_hexpand(true);
@@ -857,7 +858,7 @@ pub fn palette(app: &A) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::l10n::tests::in_portuguese;
+    use crate::l10n::tests::{in_portuguese, in_vietnamese};
 
     #[test]
     fn commands_match_the_shown_title() {
@@ -868,5 +869,6 @@ mod tests {
             assert_eq!(titles("INÍCIO"), ["Ir para o Início"]);
             assert!(titles("go to").is_empty());
         });
+        in_vietnamese(|| assert_eq!(titles("TRANG CHỦ"), ["Về Trang chủ"]));
     }
 }

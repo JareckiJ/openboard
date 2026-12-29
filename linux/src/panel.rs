@@ -75,7 +75,7 @@ fn format_size(bytes: i64) -> String {
     };
     match lang() {
         Lang::English => text,
-        Lang::Portuguese => text.replace('.', ","),
+        Lang::Portuguese | Lang::Vietnamese => text.replace('.', ","),
     }
 }
 
@@ -950,7 +950,7 @@ pub fn build(app: &A) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::l10n::tests::in_portuguese;
+    use crate::l10n::tests::{in_portuguese, in_vietnamese};
 
     #[test]
     fn due_actions_clear_set_today_or_take_the_calendar_day() {
@@ -982,6 +982,24 @@ mod tests {
             assert_eq!(history_value("links", "blocks WEB-2"), "bloqueia WEB-2");
             assert_eq!(history_value("links", "relates WEB-2"), "relacionado a WEB-2");
             assert_eq!(history_value("links", "evidence blocks · Idle"), "evidência blocks · Idle");
+            assert_eq!(history_value("links", "blocks"), "blocks");
+            // The same words typed by the user, and values we don't know, stay as they are.
+            assert_eq!(history_value("title", "High"), "High");
+            assert_eq!(history_value("priority", "Someday"), "Someday");
+        });
+        in_vietnamese(|| {
+            let vietnamese = ["Đã tạo", "Đã xóa", "Số", "Hạn chót", "ID commit", "Liên kết bên ngoài", "Estimate", ""];
+            assert_eq!(fields.map(history_field), vietnamese);
+            assert_eq!(history_value("priority", "High"), "Cao");
+            assert_eq!(history_value("type", "Bug"), "Lỗi");
+            assert_eq!(history_value("type", "Task"), "Công việc");
+            assert_eq!(history_value("agent", "a · b · Working"), "a · b · Đang làm việc");
+            assert_eq!(history_value("agent", "claude · Blocked"), "claude · Bị chặn");
+            assert_eq!(history_value("agent", "claude · Idle"), "claude · Không hoạt động");
+            assert_eq!(history_value("agent", "Working"), "Working");
+            assert_eq!(history_value("links", "blocks WEB-2"), "chặn WEB-2");
+            assert_eq!(history_value("links", "relates WEB-2"), "liên quan đến WEB-2");
+            assert_eq!(history_value("links", "evidence blocks · Idle"), "bằng chứng blocks · Idle");
             assert_eq!(history_value("links", "blocks"), "blocks");
             // The same words typed by the user, and values we don't know, stay as they are.
             assert_eq!(history_value("title", "High"), "High");
