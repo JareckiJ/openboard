@@ -75,7 +75,7 @@ struct HomeWeekPage: View {
             }
             .frame(height: 56)
             if agenda.late.isEmpty && agenda.today.isEmpty {
-                Text(agenda.queue.isEmpty ? "Nothing is due." : "Nothing is due. Drag something here to do it today.").font(.system(size: 14)).opacity(0.92)
+                Text(agenda.queue.isEmpty ? String(localized: "Nothing is due.") : String(localized: "Nothing is due. Drag something here to do it today.")).font(.system(size: 14)).opacity(0.92)
             }
             HomeList(tasks: agenda.late + agenda.today, limit: 5, spacing: 16) { task in
                 let isLate = agenda.late.contains { $0.id == task.id }
@@ -90,7 +90,7 @@ struct HomeWeekPage: View {
                                 let project = model.project(withID: task.projectId)
                                 ProjectBadge(project: project, size: 18)
                                     .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(.white.opacity(0.55)))
-                                Text([project?.name, isLate ? "late \(HomeAgenda.dueNote(task) ?? "")" : HomeAgenda.agentNote(task)]
+                                Text([project?.name, isLate ? String(localized: "late \(HomeAgenda.dueNote(task) ?? "")") : HomeAgenda.agentNote(task)]
                                     .compactMap(\.self).joined(separator: ", "))
                                     .font(.system(size: 13, weight: isLate ? .semibold : .regular)).lineLimit(2).multilineTextAlignment(.leading)
                             }
@@ -206,8 +206,8 @@ struct HomeWeekPage: View {
 
     private var undated: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 40, alignment: .topLeading)], alignment: .leading, spacing: 26) {
-            section("In progress", agenda.started, "Nothing else is in progress.")
-            section("Up next", agenda.next, "Nothing is waiting in To Do.")
+            section(String(localized: "In progress"), agenda.started, "Nothing else is in progress.")
+            section(String(localized: "Up next"), agenda.next, "Nothing is waiting in To Do.")
             VStack(alignment: .leading, spacing: 4) {
                 Text("Projects").font(.system(size: 14, weight: .semibold)).padding(.bottom, 4)
                 ForEach(model.projects, id: \.id) { project in

@@ -14,10 +14,10 @@ enum ProjectTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .overview: "Overview"
-        case .workItems: "Board"
-        case .modules: "Modules"
-        case .labels: "Labels"
+        case .overview: String(localized: "Overview")
+        case .workItems: String(localized: "Board")
+        case .modules: String(localized: "Modules")
+        case .labels: String(localized: "Labels")
         }
     }
 }

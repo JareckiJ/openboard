@@ -55,7 +55,7 @@ struct ConnectorFieldRow: View {
 
     /// "Optional" or "Required" when the manifest gives no placeholder.
     private var prompt: String {
-        field.placeholder.isEmpty ? (field.required ? "Required" : "Optional") : field.placeholder
+        field.placeholder.isEmpty ? (field.required ? String(localized: "Required") : String(localized: "Optional")) : field.placeholder
     }
 
     /// The fields typed into: text, numbers, lists, secrets, and names typed without a project.

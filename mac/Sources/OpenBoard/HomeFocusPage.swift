@@ -81,7 +81,7 @@ struct HomeFocusPage: View {
                 if let project {
                     HStack(spacing: 5) {
                         ProjectTile(icon: project.icon, size: 20)
-                        Text([project.name, task.priority == .noPriority ? nil : task.priority.title + (task.priority == .urgent ? "" : " priority")]
+                        Text([project.name, task.priority == .noPriority ? nil : task.priority.title + (task.priority == .urgent ? "" : String(localized: " priority"))]
                             .compactMap(\.self).joined(separator: ", "))
                     }
                     .opacity(0.92)

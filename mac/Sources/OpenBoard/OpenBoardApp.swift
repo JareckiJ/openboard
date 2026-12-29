@@ -102,7 +102,7 @@ enum Launch {
             let store = try ProjectStore.open(path: path)
             if environment["APP_SEED"] == "1" {
                 guard let testStore, isTemporary(testStore) else {
-                    return .failed("Sample data is only written to a store in /tmp (set APP_STORE).")
+                    return .failed(String(localized: "Sample data is only written to a store in /tmp (set APP_STORE)."))
                 }
                 try TestTools.seed(store)
             }

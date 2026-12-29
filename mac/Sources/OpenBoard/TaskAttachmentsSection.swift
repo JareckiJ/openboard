@@ -65,7 +65,7 @@ struct TaskAttachmentsSection: View {
         return HStack(spacing: 6) {
             Image(systemName: "paperclip")
                 .font(.caption)
-            Text(isDropTargeted ? "Drop to attach" : "Drop files here or click + to attach")
+            Text(isDropTargeted ? String(localized: "Drop to attach") : String(localized: "Drop files here or click + to attach"))
                 .font(.caption)
         }
         .foregroundStyle(isDropTargeted ? Color.accentColor : Color.secondary)
@@ -127,7 +127,7 @@ private struct AttachmentRow: View {
         let sizeText = ByteCountFormatter.string(fromByteCount: attachment.sizeBytes, countStyle: .file)
         let unavailableHelp: String = switch location {
         case .available: ""
-        case .missing: "The file is missing from the attachments folder."
+        case .missing: String(localized: "The file is missing from the attachments folder.")
         case .unavailable(let message): message
         }
 

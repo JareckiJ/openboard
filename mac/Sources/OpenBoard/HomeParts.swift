@@ -358,7 +358,7 @@ struct ProjectStrip: View {
                     HStack(alignment: .top, spacing: 8) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(project.name).font(.system(size: 14, weight: .semibold)).lineLimit(1)
-                            Text(count == 0 ? "All done" : "\(count) open").font(.system(size: 13)).opacity(0.86)
+                            Text(count == 0 ? String(localized: "All done") : String(localized: "\(count) open")).font(.system(size: 13)).opacity(0.86)
                         }
                         Spacer(minLength: 0)
                         ProjectTile(icon: project.icon, size: 24).opacity(0.9)

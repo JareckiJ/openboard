@@ -29,7 +29,7 @@ struct TaskPanel: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                GlassTabs(selection: $tab, options: Tab.allCases.map { ($0, $0.rawValue) })
+                GlassTabs(selection: $tab, options: Tab.allCases.map { ($0, $0 == .details ? String(localized: "Details") : String(localized: "History")) })
                 Button {
                     model.openInSheet(task)
                 } label: {
@@ -132,7 +132,7 @@ struct TaskDetailView: View {
                         breadcrumb
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             PlainTextField(
-                                placeholder: "Title", text: $draft.title, font: Self.titleFont, wraps: true,
+                                placeholder: String(localized: "Title"), text: $draft.title, font: Self.titleFont, wraps: true,
                                 selectsAll: model.panelTitleTaskID == task.id,
                                 onSubmit: saveTitle,
                                 // Like Escape in a rename on the board, Escape puts back the title from before the
@@ -156,8 +156,8 @@ struct TaskDetailView: View {
 
                 GlassGroup {
                     VStack(spacing: 0) {
-                        PropertyRow("Status", symbol: "circle.dashed") {
-                            GlassPicker("Status", selection: laneSelection) {
+                        PropertyRow(String(localized: "Status"), symbol: "circle.dashed") {
+                            GlassPicker(String(localized: "Status"), selection: laneSelection) {
                                 ForEach(lanes, id: \.id) { lane in
                                     Label(lane.name, systemImage: lane.status.symbol).tag(lane.id)
                                 }
@@ -167,8 +167,8 @@ struct TaskDetailView: View {
                                 }
                             }
                         }
-                        PropertyRow("Type", symbol: "square.grid.2x2") {
-                            GlassPicker("Type", selection: $draft.kind) {
+                        PropertyRow(String(localized: "Type"), symbol: "square.grid.2x2") {
+                            GlassPicker(String(localized: "Type"), selection: $draft.kind) {
                                 ForEach(TaskKind.all, id: \.self) { kind in
                                     Label(kind.title, systemImage: kind.symbol).tag(kind)
                                 }
@@ -176,28 +176,28 @@ struct TaskDetailView: View {
                                 Label(draft.kind.title, systemImage: draft.kind.symbol)
                             }
                         }
-                        PropertyRow("Priority", symbol: "cellularbars") {
-                            GlassPicker("Priority", selection: $draft.priority) {
+                        PropertyRow(String(localized: "Priority"), symbol: "cellularbars") {
+                            GlassPicker(String(localized: "Priority"), selection: $draft.priority) {
                                 ForEach(Priority.all, id: \.self) { Text($0.title).tag($0) }
                             } current: {
                                 Text(draft.priority.title)
                             }
                         }
-                        PropertyRow("Labels", symbol: "tag", wraps: true) { labelEditor }
-                        PropertyRow("Due date", symbol: "calendar") {
+                        PropertyRow(String(localized: "Labels"), symbol: "tag", wraps: true) { labelEditor }
+                        PropertyRow(String(localized: "Due date"), symbol: "calendar") {
                             GlassDatePicker(day: $draft.dueDate)
                         }
-                        PropertyRow("Module", symbol: "shippingbox", isLast: task.agent.isEmpty) {
+                        PropertyRow(String(localized: "Module"), symbol: "shippingbox", isLast: task.agent.isEmpty) {
                             let modules = model.modules(forProject: task.projectId)
-                            GlassPicker("Module", selection: $draft.moduleId) {
+                            GlassPicker(String(localized: "Module"), selection: $draft.moduleId) {
                                 Text("None").tag(String?.none)
                                 ForEach(modules, id: \.id) { Text($0.name).tag(Optional($0.id)) }
                             } current: {
-                                Text(modules.first { $0.id == draft.moduleId }?.name ?? "None")
+                                Text(modules.first { $0.id == draft.moduleId }?.name ?? String(localized: "None"))
                             }
                         }
                         if !task.agent.isEmpty {
-                            PropertyRow("Agent", symbol: task.agentSession.symbol, isLast: true) { agentControl }
+                            PropertyRow(String(localized: "Agent"), symbol: task.agentSession.symbol, isLast: true) { agentControl }
                         }
                     }
                 }
@@ -237,7 +237,7 @@ struct TaskDetailView: View {
                         // room than 150 pt they keep 150 pt and the panel scrolls instead.
                         MarkdownEditor(
                             text: $draft.notes,
-                            placeholder: "Add notes…",
+                            placeholder: String(localized: "Add notes…"),
                             minHeight: 150,
                             maxHeight: max(150, notesRoom),
                             onFocusChange: { isFocused in if !isFocused { saveText() } },
@@ -301,7 +301,7 @@ struct TaskDetailView: View {
             .glassMenu()
             .help("Held by \(task.agent). Release it so another agent can claim it.")
         } else {
-            Text(task.agentSession == .idle ? "\(task.agent) · Idle" : task.agent)
+            Text(task.agentSession == .idle ? String(localized: "\(task.agent) · Idle") : task.agent)
                 .foregroundStyle(.secondary)
                 .help("Last held by \(task.agent)")
         }
@@ -475,7 +475,26 @@ private struct ChangeRow: View {
     }
 
     private var title: String {
-        change.field == "created" ? "Created" : change.field.prefix(1).uppercased() + change.field.dropFirst()
+        switch change.field {
+        case "created": String(localized: "Created")
+        case "title": String(localized: "Title")
+        case "notes": String(localized: "Notes")
+        case "status": String(localized: "Status")
+        case "type": String(localized: "Type")
+        case "priority": String(localized: "Priority")
+        case "due date": String(localized: "Due date")
+        case "commit date": String(localized: "Commit date")
+        case "commit ID": String(localized: "Commit ID")
+        case "module": String(localized: "Module")
+        case "labels": String(localized: "Labels")
+        case "archived": String(localized: "Archived")
+        case "restored": String(localized: "Restored")
+        case "agent": String(localized: "Agent")
+        case "deleted": String(localized: "Deleted")
+        case "links": String(localized: "Links")
+        case "attachments": String(localized: "Attachments")
+        default: change.field.prefix(1).uppercased() + change.field.dropFirst()
+        }
     }
 
     var body: some View {
@@ -538,7 +557,7 @@ private struct ChangeRow: View {
         let who = change.actor.isEmpty ? nil : change.actor
         let outcome: String? = switch change.outcome {
         case "applied": "synced"
-        case "older": "not applied: a newer edit won"
+        case "older": String(localized: "not applied: a newer edit won")
         case "refused": "refused"
         case "renumbered": "renumbered"
         default: nil
@@ -548,7 +567,7 @@ private struct ChangeRow: View {
     }
 
     private func value(_ text: String, isOld: Bool) -> some View {
-        Text(text.isEmpty ? "None" : (change.field == "commit ID" ? CommitIDPresentation.short(text) : text))
+        Text(text.isEmpty ? String(localized: "None") : (change.field == "commit ID" ? CommitIDPresentation.short(text) : text))
             .contextMenu {
                 if change.field == "commit ID", !text.isEmpty {
                     Button("Copy Full Commit ID") { CommitIDPresentation.copy(text) }
@@ -607,10 +626,10 @@ private struct LinkRow: View {
 
     private var badge: String {
         switch (link.kind, outgoing) {
-        case (.blocks, true): "Blocks"
-        case (.blocks, false): "Blocked by"
-        case (.relates, _): "Relates to"
-        case (.evidence, _): "Evidence"
+        case (.blocks, true): String(localized: "Blocks")
+        case (.blocks, false): String(localized: "Blocked by")
+        case (.relates, _): String(localized: "Relates to")
+        case (.evidence, _): String(localized: "Evidence")
         }
     }
 
