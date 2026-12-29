@@ -19,7 +19,7 @@ use crate::transfer::{self, BundleSummary, ImportMode, ImportSummary};
 
 pub const IN_MEMORY: &str = ":memory:";
 
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "uniffi", derive(uniffi::Object))]
 pub struct ProjectStore {
     connection: Mutex<Connection>,
     search_index: Mutex<SearchIndex>,
@@ -34,9 +34,9 @@ impl Drop for ProjectStore {
     }
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "uniffi", uniffi::export)]
 impl ProjectStore {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "uniffi", uniffi::constructor)]
     pub fn open(path: String) -> Result<Arc<Self>, CoreError> {
         let mut connection = if path == IN_MEMORY {
             Connection::open_in_memory()?
