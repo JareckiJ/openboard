@@ -41,7 +41,7 @@ public class LocalizationTests : IDisposable
         var english = L10n.ReadResourceSet(CultureInfo.InvariantCulture);
         Assert.NotEmpty(english);
 
-        foreach (var tag in new[] { "ar", "es", "zh-Hans", "pt-BR", "vi", "uk", "de", "fr" })
+        foreach (var tag in new[] { "ar", "es", "zh-Hans", "pt-BR", "vi", "uk", "de", "fr", "ja" })
         {
             var localized = L10n.ReadResourceSet(CultureInfo.GetCultureInfo(tag));
             Assert.Equal(Installed(tag), localized.Count > 0);
@@ -174,6 +174,7 @@ public class LocalizationTests : IDisposable
     [InlineData("pt-BR", "pt-PT", "Cancelar", "13 dez")]
     [InlineData("de", "de-DE", "Abbrechen", "13. Dez.")]
     [InlineData("fr", "fr-FR", "Annuler", "13 déc.")]
+    [InlineData("ja", "ja-JP", "キャンセル", "12月13日")]
     [InlineData("vi", "vi-VN", "Hủy", "13 thg 12")]
     [InlineData("uk", "uk-UA", "Скасувати", "13 груд")]
     public void AddedLanguagesFollowWindowsAndShowTheirTexts(string tag, string region, string cancel, string date)
@@ -192,7 +193,7 @@ public class LocalizationTests : IDisposable
     public void TheLanguageSettingListsEachLanguageOnce()
     {
         var tags = L10n.Supported.Select(option => option.Tag).ToList();
-        Assert.Equal(new[] { "system", "en", "ar", "de", "es", "fr", "pt-BR", "vi", "uk", "zh-Hans" }, tags);
+        Assert.Equal(new[] { "system", "en", "ar", "de", "es", "fr", "pt-BR", "vi", "uk", "ja", "zh-Hans" }, tags);
         Assert.Equal(tags.Count, L10n.Supported.Select(L10n.OptionLabel).Distinct().Count());
     }
 

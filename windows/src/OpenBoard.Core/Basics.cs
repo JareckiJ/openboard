@@ -40,8 +40,8 @@ public static class Day
             // These languages write a date in one order, whatever the region's is.
             ("de", _, false) => "d. MMM",
             ("de", _, true) => "d. MMM yyyy",
-            ("zh", _, false) => "M月d日",
-            ("zh", _, true) => "yyyy年M月d日",
+            ("ja" or "zh", _, false) => "M月d日",
+            ("ja" or "zh", _, true) => "yyyy年M月d日",
             (_, true, false) => "d MMM",
             (_, true, true) => "d MMM yyyy",
             (_, false, false) => "MMM d",
