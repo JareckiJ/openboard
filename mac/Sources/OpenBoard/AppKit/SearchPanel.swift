@@ -12,14 +12,14 @@ struct SearchPanelHost<Card: View>: NSViewRepresentable {
 
     func makeCoordinator() -> SearchPanelController { SearchPanelController() }
 
-    func makeNSView(context: Context) -> Anchor {
-        let view = Anchor()
+    func makeNSView(context: Context) -> SearchPanelAnchor {
+        let view = SearchPanelAnchor()
         view.controller = context.coordinator
         context.coordinator.anchor = view
         return view
     }
 
-    func updateNSView(_ view: Anchor, context: Context) {
+    func updateNSView(_ view: SearchPanelAnchor, context: Context) {
         let controller = context.coordinator
         controller.defaults = defaults
         controller.close = close
@@ -33,19 +33,20 @@ struct SearchPanelHost<Card: View>: NSViewRepresentable {
         }
     }
 
-    static func dismantleNSView(_ view: Anchor, coordinator: SearchPanelController) {
+    static func dismantleNSView(_ view: SearchPanelAnchor, coordinator: SearchPanelController) {
         coordinator.dismiss()
         coordinator.finish()
     }
+}
 
-    /// Covers the main window below its title bar: what the panel is centered on.
-    final class Anchor: NSView {
-        weak var controller: SearchPanelController?
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-        override func layout() {
-            super.layout()
-            controller?.place()
-        }
+/// Covers the main window below its title bar: what the panel is centered on. Outside the generic view, like
+/// `PopoverCoordinator`: nested in it, Swift 6.3's optimizer crashed on its deinit and broke the release build.
+final class SearchPanelAnchor: NSView {
+    weak var controller: SearchPanelController?
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override func layout() {
+        super.layout()
+        controller?.place()
     }
 }
 
