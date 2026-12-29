@@ -106,6 +106,8 @@ pub struct State {
     pub back_up_files: bool,
     /// The app icon chosen in Settings, like `columns-dark`.
     pub icon: String,
+    /// The code of the language chosen in Settings; empty follows the system.
+    pub language: String,
     /// The window is narrow (half a screen in a tiling layout): less sits side by side.
     pub compact: bool,
     pub version: i64,
@@ -291,7 +293,7 @@ impl App {
         let (width, height) = self.win.default_size();
         let maximized = self.win.is_maximized();
         let text = format!(
-            "size={width}x{height}\nmaximized={maximized}\nswimlanes={swimlanes}\nproject={}\nlist={}\nappearance={}\naccent={}\nsidebar={}\nshow={show}\nbacklog={}\ndense={}\nsolid={}\ndone={}\nbackup_files={}\nicon={}\n",
+            "size={width}x{height}\nmaximized={maximized}\nswimlanes={swimlanes}\nproject={}\nlist={}\nappearance={}\naccent={}\nsidebar={}\nshow={show}\nbacklog={}\ndense={}\nsolid={}\ndone={}\nbackup_files={}\nicon={}\nlanguage={}\n",
             s.pid,
             s.list,
             s.appearance,
@@ -302,7 +304,8 @@ impl App {
             s.solid,
             s.done_days,
             s.back_up_files,
-            s.icon
+            s.icon,
+            s.language
         );
         let path = settings_path();
         if let Some(folder) = path.parent() {
@@ -513,9 +516,16 @@ fn load_settings(state: &mut State, win: &gtk::ApplicationWindow) {
             "done" => state.done_days = value.parse().unwrap_or(30),
             "backup_files" => state.back_up_files = value != "false",
             "icon" => state.icon = value.into(),
+            "language" => state.language = value.into(),
             _ => {}
         }
     }
+}
+
+/// The language chosen in Settings, read before any window: a data file that won't open shows one too.
+fn saved_language() -> String {
+    let text = std::fs::read_to_string(settings_path()).unwrap_or_default();
+    text.lines().find_map(|line| line.strip_prefix("language=")).unwrap_or_default().to_string()
 }
 
 /// A desktop launch usually has no visible stderr. Keep the original store selected.
@@ -764,7 +774,7 @@ fn main() -> glib::ExitCode {
         // Safe here: the first thing the process does, before GTK or any thread starts.
         unsafe { std::env::set_var("GSK_RENDERER", "cairo") };
     }
-    l10n::init();
+    l10n::choose(&saved_language());
     assets::load_font();
     // Every window, dialogs too, carries the app id, so the desktop file and window rules match.
     glib::set_prgname(Some("io.github.igorsyrbu.OpenBoard"));

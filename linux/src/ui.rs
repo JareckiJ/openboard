@@ -274,6 +274,21 @@ pub fn parse_day(day: &str) -> Option<glib::DateTime> {
 
 /// Names of our own: the system's may be missing or follow another language (LC_TIME). Weekdays
 /// start from Monday, day 1 in GLib.
+const ENGLISH_MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+const ENGLISH_WEEKDAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const PORTUGUESE_MONTHS: [&str; 12] = [
     "janeiro",
     "fevereiro",
@@ -295,7 +310,7 @@ const VIETNAMESE_WEEKDAYS: [&str; 7] = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "T
 /// "Nov 27", "27 de nov.", or "27 thg 11".
 fn short_day(day: &glib::DateTime) -> String {
     match lang() {
-        Lang::English => day.format("%b %-d").map(|text| text.to_string()).unwrap_or_default(),
+        Lang::English => format!("{} {}", &ENGLISH_MONTHS[day.month() as usize - 1][..3], day.day_of_month()),
         Lang::Portuguese => {
             format!("{} de {}.", day.day_of_month(), &PORTUGUESE_MONTHS[day.month() as usize - 1][..3])
         }
@@ -308,7 +323,10 @@ fn short_day(day: &glib::DateTime) -> String {
 pub fn long_day(day: &glib::DateTime) -> String {
     let weekday = day.day_of_week() as usize - 1;
     match lang() {
-        Lang::English => day.format("%A, %B %-d, %Y").map(|text| text.to_string()).unwrap_or_default(),
+        Lang::English => {
+            let month = ENGLISH_MONTHS[day.month() as usize - 1];
+            format!("{}, {month} {}, {}", ENGLISH_WEEKDAYS[weekday], day.day_of_month(), day.year())
+        }
         Lang::Portuguese => {
             let month = PORTUGUESE_MONTHS[day.month() as usize - 1];
             format!("{}, {} de {month} de {}", PORTUGUESE_WEEKDAYS[weekday], day.day_of_month(), day.year())
@@ -335,7 +353,7 @@ pub fn due_text(day: &str) -> String {
 pub fn stamp(millis: i64) -> String {
     let Ok(at) = glib::DateTime::from_unix_local(millis / 1000) else { return String::new() };
     match lang() {
-        Lang::English => at.format("%b %-d, %Y at %H:%M").map(|text| text.to_string()).unwrap_or_default(),
+        Lang::English => format!("{}, {} at {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::Portuguese => {
             format!("{} de {} às {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute())
         }
@@ -1220,6 +1238,14 @@ mod tests {
         assert_eq!(week_start(0, 1), 1);
         assert_eq!(week_start(19971130, 0), 1);
         assert!((1..=7).contains(&first_weekday()));
+    }
+
+    #[test]
+    fn english_dates_stay_english_on_any_system() {
+        let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
+        assert_eq!(due_text("2020-05-01"), "May 1");
+        assert_eq!(long_day(&at), "Monday, December 28, 2026");
+        assert_eq!(stamp(at.to_unix() * 1000), "Dec 28, 2026 at 14:05");
     }
 
     #[test]

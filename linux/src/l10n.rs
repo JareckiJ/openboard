@@ -1,8 +1,9 @@
-//! The window's text in the system's language: English, or a language with a table in `l10n/`.
+//! The window's text in the system's language or the one chosen in Settings: English, or a language
+//! with a table in `l10n/`.
 //! Commands, stored names, and the core's messages stay English.
 
 use std::fmt::Display;
-use std::sync::OnceLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use gtk4::glib;
 
@@ -19,11 +20,24 @@ pub enum Lang {
     Vietnamese,
 }
 
-static LANG: OnceLock<Lang> = OnceLock::new();
+/// Every language as Settings lists it: the code its settings file keeps, and its name in its own words.
+pub const LANGUAGES: [(Lang, &str, &str); 3] = [
+    (Lang::English, "en", "English"),
+    (Lang::Portuguese, "pt_BR", "Português (Brasil)"),
+    (Lang::Vietnamese, "vi", "Tiếng Việt"),
+];
 
-/// Takes the system's language for the whole run; until then text is English.
-pub fn init() {
-    LANG.get_or_init(|| detect(glib::language_names().iter().map(|name| name.as_str())));
+/// The place in `LANGUAGES` of the one shown; English until `choose`.
+static SHOWN: AtomicUsize = AtomicUsize::new(0);
+
+/// Shows the language with this code from now on, or the system's for any other text. Widgets made
+/// before keep their text.
+pub fn choose(code: &str) {
+    let place = LANGUAGES.iter().position(|(_, known, _)| *known == code).unwrap_or_else(|| {
+        let system = detect(glib::language_names().iter().map(|name| name.as_str()));
+        LANGUAGES.iter().position(|(lang, ..)| *lang == system).unwrap_or(0)
+    });
+    SHOWN.store(place, Ordering::Relaxed);
 }
 
 pub fn lang() -> Lang {
@@ -31,7 +45,7 @@ pub fn lang() -> Lang {
     if let Some(lang) = tests::LANG.get() {
         return lang;
     }
-    LANG.get().copied().unwrap_or(Lang::English)
+    LANGUAGES[SHOWN.load(Ordering::Relaxed)].0
 }
 
 /// The first language we have in the user's order of locale names, like `pt_BR.UTF-8`.
@@ -168,6 +182,14 @@ pub mod tests {
         assert_eq!(of(&["C", "pt"]), Lang::English);
         assert_eq!(of(&["de_DE", "ptx"]), Lang::English);
         assert_eq!(of(&[]), Lang::English);
+    }
+
+    #[test]
+    fn settings_find_every_language_by_its_code() {
+        for (at, (lang, code, name)) in LANGUAGES.iter().enumerate() {
+            assert_eq!(detect([*code]), *lang, "{name}");
+            assert!(LANGUAGES[..at].iter().all(|(other, ..)| other != lang), "{name} is there twice");
+        }
     }
 
     #[test]

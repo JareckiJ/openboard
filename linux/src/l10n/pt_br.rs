@@ -251,6 +251,7 @@ pub const PT_BR: &[(&str, &str)] = &[
     ),
     // Settings
     ("Appearance", "Aparência"),
+    ("Language", "Idioma"),
     ("System", "Sistema"),
     ("Light", "Claro"),
     ("Dark", "Escuro"),

@@ -12,7 +12,7 @@ use gtk::{gdk, gio, glib};
 use gtk4 as gtk;
 use openboard_core::{ImportMode, NewProject, Project, TaskItem, TaskStatus, ThemeMode};
 
-use crate::l10n::{Lang, lang, plural, tr};
+use crate::l10n::{self, LANGUAGES, Lang, lang, plural, tr};
 use crate::ui::{self, Glyph, Item, Rgb};
 use crate::{A, View, pickers};
 
@@ -508,6 +508,30 @@ pub fn settings(app: &A) {
         a.refresh();
     });
     body.append(&field(tr!("Appearance"), &look));
+
+    let names: Vec<&str> = std::iter::once(tr!("System")).chain(LANGUAGES.iter().map(|(_, _, name)| *name)).collect();
+    let chosen = LANGUAGES.iter().position(|(_, code, _)| *code == app.st.borrow().language);
+    let language = gtk::DropDown::from_strings(&names);
+    language.set_selected(chosen.map_or(0, |at| at as u32 + 1));
+    let (a, shown) = (app.clone(), window.downgrade());
+    language.connect_selected_notify(move |language| {
+        let code = (language.selected() as usize).checked_sub(1).map_or("", |at| LANGUAGES[at].1);
+        l10n::choose(code);
+        a.st.borrow_mut().language = code.into();
+        a.save_settings();
+        // The panel keeps its widgets while it shows the same item, so it is told to start over.
+        a.panel_key.replace(None);
+        a.refresh();
+        // This window opens again in the new language, once the list has closed.
+        let (a, shown) = (a.clone(), shown.clone());
+        glib::idle_add_local_once(move || {
+            if let Some(window) = shown.upgrade() {
+                window.close();
+                settings(&a);
+            }
+        });
+    });
+    body.append(&field(tr!("Language"), &language));
 
     // The Mac app's accent choices as dots; the first follows the desktop's accent color.
     let accents = ui::hbox(2);

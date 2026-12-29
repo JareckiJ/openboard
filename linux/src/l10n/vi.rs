@@ -245,6 +245,7 @@ pub const VI: &[(&str, &str)] = &[
     ),
     // Settings
     ("Appearance", "Giao diện"),
+    ("Language", "Ngôn ngữ"),
     ("System", "Hệ thống"),
     ("Light", "Sáng"),
     ("Dark", "Tối"),
