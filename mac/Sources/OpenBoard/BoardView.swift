@@ -250,7 +250,7 @@ private struct LaneColumn: View, @MainActor Equatable {
     }
 
     private var emptyHint: some View {
-        Text(model.hasActiveFilters ? "No matching tasks" : "Drop tasks here")
+        Text(model.hasActiveFilters ? String(localized: "No matching tasks") : String(localized: "Drop tasks here"))
             .font(.callout)
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity, minHeight: 64)
@@ -730,10 +730,10 @@ private struct SwimlaneRow: Equatable, Identifiable {
             return []
         case .module:
             return modules.map {
-                SwimlaneRow(key: "module:\($0.id)", title: "Module: \($0.name)", mode: .module,
+                SwimlaneRow(key: "module:\($0.id)", title: String(localized: "Module: \($0.name)"), mode: .module,
                             valueID: $0.id, priority: nil, colorToken: nil)
             } + [
-                SwimlaneRow(key: "module:none", title: "No Module", mode: .module,
+                SwimlaneRow(key: "module:none", title: String(localized: "No Module"), mode: .module,
                             valueID: nil, priority: nil, colorToken: nil)
             ]
         case .priority:
@@ -753,7 +753,7 @@ private struct SwimlaneRow: Equatable, Identifiable {
                 SwimlaneRow(key: "label:\($0.id)", title: $0.name, mode: .label,
                             valueID: $0.id, priority: nil, colorToken: $0.color)
             } + [
-                SwimlaneRow(key: "label:none", title: "No Label", mode: .label,
+                SwimlaneRow(key: "label:none", title: String(localized: "No Label"), mode: .label,
                             valueID: nil, priority: nil, colorToken: nil)
             ]
         }
@@ -917,7 +917,7 @@ private struct SwimlaneSection: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
-                    Text(totalCount == 1 ? "1 item" : "\(totalCount) items")
+                    Text(totalCount == 1 ? String(localized: "1 item") : String(localized: "\(totalCount) items"))
                         .font(.system(size: 11, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 7)

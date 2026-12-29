@@ -74,7 +74,7 @@ struct SettingsView: View {
     /// The search field stays put above the panes; only the list under it scrolls.
     private var sidebar: some View {
         VStack(spacing: 0) {
-            SidebarSearchField(placeholder: "Search", text: $query, focusRequest: searchFocusRequest) {
+            SidebarSearchField(placeholder: String(localized: "Search"), text: $query, focusRequest: searchFocusRequest) {
                 selection = results.first?.id
             }
             .padding(.horizontal, 10)
@@ -534,13 +534,13 @@ private struct DataSettings: View {
         .formStyle(.grouped)
     }
 
-    private static let attachmentsTip = """
+    private static let attachmentsTip = String(localized: """
         Also copies your attached files to the Backups folder, so importing a backup brings back files you \
         deleted. The copy of a deleted file is kept until the last backup that includes it is removed.
-        """
+        """)
 
     private var lastBackupText: String {
-        guard lastBackupAt > 0 else { return "Never" }
+        guard lastBackupAt > 0 else { return String(localized: "Never") }
         return Date(timeIntervalSince1970: lastBackupAt).formatted(date: .abbreviated, time: .shortened)
     }
 }

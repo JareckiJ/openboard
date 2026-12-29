@@ -22,14 +22,14 @@ in any app; every ❌ below is an absent feature, not a broken one.
 
 ## Summary
 
-Counts generated mechanically from the tables below (131 feature rows; a cell's first
+Counts generated mechanically from the tables below (132 feature rows; a cell's first
 symbol decides it, so "❌ GUI · ✅ CLI" counts as ❌).
 
 | Platform | ✅ Full | ◐ Partial | ❌ Missing in GUI | Rows |
 |---|---|---|---|---|
-| macOS | 104 | 11 | 16 | 131 |
-| Windows | 107 | 19 | 5 | 131 |
-| Linux | 41 | 52 | 38 | 131 |
+| macOS | 105 | 11 | 16 | 132 |
+| Windows | 107 | 19 | 6 | 132 |
+| Linux | 41 | 52 | 39 | 132 |
 
 Headline gaps:
 
@@ -235,6 +235,7 @@ Headline gaps:
 | CLI available from shipped install | ✅ app binary itself, via `Contents/Helpers/openboard` symlink | ◐ separate `bin\openboard.exe`; GUI ignores its own argv | ✅ same binary: any argument runs the CLI |
 | MCP server (`openboard mcp`) | ✅ same binary | ✅ `bin\openboard.exe mcp`; Settings buttons copy Windows + WSL commands | ✅ same binary |
 | Sync feed `changes` / `apply` / `batch` | ❌ GUI · ✅ CLI | ❌ GUI · ✅ CLI | ❌ GUI · ✅ CLI |
+| Vietnamese (vi) localization | ✅ `vi.lproj` in the bundle, follows the system language; connector-provided text stays as provided | ❌ | ❌ |
 | Install `openboard` on PATH from inside the app | ❌ `mac/build.sh` links `~/.local/bin/openboard` on local builds; DMG installs get none | ✅ Settings toggle edits user PATH | ❌ `install.sh` copies it to `~/.local/bin` (PATH not edited) |
 
 ## Appendix A — Core capabilities with no (or CLI-only) GUI surface

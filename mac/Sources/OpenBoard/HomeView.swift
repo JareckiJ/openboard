@@ -82,16 +82,16 @@ private struct HomeCardsPage: View {
                         .foregroundStyle(.secondary)
                 }
                 HStack(alignment: .top, spacing: 16) {
-                    TaskListCard(model: model, title: "Overdue", symbol: "exclamationmark.circle",
+                    TaskListCard(model: model, title: String(localized: "Overdue"), symbol: "exclamationmark.circle",
                                  tasks: Array(overdue.prefix(8)), empty: "Nothing overdue.", showsProject: true)
-                    TaskListCard(model: model, title: "Due this week", symbol: "calendar",
+                    TaskListCard(model: model, title: String(localized: "Due this week"), symbol: "calendar",
                                  tasks: Array(dueThisWeek.prefix(8)), empty: "Nothing due this week.",
                                  showsProject: true)
                 }
-                TaskListCard(model: model, title: "In progress", symbol: "circle.lefthalf.filled",
+                TaskListCard(model: model, title: String(localized: "In progress"), symbol: "circle.lefthalf.filled",
                              tasks: Array(inProgress.prefix(10)), empty: "Nothing in progress.", showsProject: true,
                              isCompact: false)
-                Card(title: "Projects", symbol: "square.stack.3d.up") {
+                Card(title: String(localized: "Projects"), symbol: "square.stack.3d.up") {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 12)], spacing: 12) {
                         ForEach(model.projects, id: \.id) { project in
                             ProjectProgressTile(model: model, project: project)

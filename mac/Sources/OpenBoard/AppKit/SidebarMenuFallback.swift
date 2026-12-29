@@ -94,7 +94,7 @@ extension AppModel {
         guard projectDraft == nil, let project = spaceProject else { return nil }
         let menu = NSMenu()
         let items = ProjectMenu.items(model: self, project: project, forFallback: true)
-        for item in items + [nil, .init(title: "New Project…") { self.beginNewProject() }] {
+        for item in items + [nil, .init(title: String(localized: "New Project…")) { self.beginNewProject() }] {
             menu.addItem(item.map { MenuAction.item($0.title, $0.action) } ?? .separator())
         }
         return menu

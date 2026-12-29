@@ -43,13 +43,13 @@ struct TileLookEditor: View {
                 ForEach(TaskKind.all, id: \.self) { typeButton($0, look: look, tones: tones) }
             }
             if TilePictures.isAvailable {
-                choice("On the tiles", stored.$art, TileArtStyle.allCases) { $0.title }
+                choice(String(localized: "On the tiles"), stored.$art, TileArtStyle.allCases) { $0.title }
                 Group {
-                    if look.art == .pictures { pictureGrid } else { hint("Each type has its own shape, turned a little differently from one item to the next.") }
+                    if look.art == .pictures { pictureGrid } else { hint(String(localized: "Each type has its own shape, turned a little differently from one item to the next.")) }
                 }
                 .frame(height: Self.artHeight, alignment: .top)
             }
-            choice("Color by", stored.$coloring, TileColoring.allCases) { $0.title }
+            choice(String(localized: "Color by"), stored.$coloring, TileColoring.allCases) { $0.title }
             Group {
                 switch look.coloring {
                 case .type:
@@ -57,11 +57,11 @@ struct TileLookEditor: View {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
                             ForEach(TileColors.sets, id: \.name) { set in colorSet(set.name, set.colors) }
                         }
-                        ColorBars(title: "Color of \(kind.title.lowercased())s", color: Binding(get: { stored.colors[kind] }, set: { stored.colors[kind] = $0 }))
+                        ColorBars(title: String(localized: "Color of \(kind.title.lowercased())s"), color: Binding(get: { stored.colors[kind] }, set: { stored.colors[kind] = $0 }))
                     }
                 case .single:
                     VStack(alignment: .leading, spacing: 12) {
-                        ColorBars(title: "Color of every tile", color: Binding(
+                        ColorBars(title: String(localized: "Color of every tile"), color: Binding(
                             get: { HSB(hex: stored.single) ?? HSB(Palette.color(project.color)) },
                             set: { stored.single = $0.hex }
                         ))
@@ -110,7 +110,7 @@ struct TileLookEditor: View {
         let chosen = stored.pictures[kind], takesTurns = stored.pictures.takesTurns(kind)
         let name = kind.title.lowercased()
         return VStack(alignment: .leading, spacing: 10) {
-            choice("\(kind.title)s show", Binding(get: { takesTurns ? PictureCount.turns : .one },
+            choice(String(localized: "\(kind.title)s show"), Binding(get: { takesTurns ? PictureCount.turns : .one },
                                                  set: { stored.pictures.setTakesTurns($0 == .turns, for: kind) }),
                    PictureCount.allCases) { $0.title }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 10), spacing: 2) {
@@ -216,11 +216,11 @@ private struct ColorBars: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             Text(title).font(.system(size: 12)).foregroundStyle(.secondary)
-            bar("Hue", value: color.hue, knob: HSB(hue: color.hue, saturation: 0.85, brightness: 0.96).color,
+            bar(String(localized: "Hue"), value: color.hue, knob: HSB(hue: color.hue, saturation: 0.85, brightness: 0.96).color,
                 colors: stride(from: 0, through: 1, by: 0.125).map { HSB(hue: $0, saturation: 0.8, brightness: 0.95).color }) {
                 color = HSB(hue: min($0, 0.999), saturation: color.saturation, brightness: color.brightness)
             }
-            bar("Shade", value: Self.position(color), knob: color.color,
+            bar(String(localized: "Shade"), value: Self.position(color), knob: color.color,
                 colors: stride(from: 0, through: 1, by: 0.25).map { Self.shade(color.hue, $0).color }) { color = Self.shade(color.hue, $0) }
         }
     }
@@ -256,5 +256,5 @@ private struct ColorBars: View {
 private enum PictureCount: CaseIterable, Identifiable {
     case one, turns
     var id: Self { self }
-    var title: String { self == .one ? "One Picture" : "Take Turns" }
+    var title: String { self == .one ? String(localized: "One Picture") : String(localized: "Take Turns") }
 }
