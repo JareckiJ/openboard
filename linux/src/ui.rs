@@ -354,7 +354,27 @@ const GERMAN_MONTHS: [(&str, &str); 12] = [
     ("Dezember", "Dez."),
 ];
 const GERMAN_WEEKDAYS: [&str; 7] = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+const FRENCH_MONTHS: [(&str, &str); 12] = [
+    ("janvier", "janv."),
+    ("février", "févr."),
+    ("mars", "mars"),
+    ("avril", "avr."),
+    ("mai", "mai"),
+    ("juin", "juin"),
+    ("juillet", "juil."),
+    ("août", "août"),
+    ("septembre", "sept."),
+    ("octobre", "oct."),
+    ("novembre", "nov."),
+    ("décembre", "déc."),
+];
+const FRENCH_WEEKDAYS: [&str; 7] = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 const VIETNAMESE_WEEKDAYS: [&str; 7] = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
+
+/// The first of a month is "1er".
+fn french_day(day: &glib::DateTime) -> String {
+    format!("{}{}", day.day_of_month(), if day.day_of_month() == 1 { "er" } else { "" })
+}
 
 /// "Nov 27", "27 de nov.", "27 лист.", or "27 thg 11".
 fn short_day(day: &glib::DateTime) -> String {
@@ -362,6 +382,7 @@ fn short_day(day: &glib::DateTime) -> String {
         Lang::English => format!("{} {}", &ENGLISH_MONTHS[day.month() as usize - 1][..3], day.day_of_month()),
         Lang::Arabic => format!("{} {}", day.day_of_month(), ARABIC_MONTHS[day.month() as usize - 1]),
         Lang::Chinese => format!("{}月{}日", day.month(), day.day_of_month()),
+        Lang::French => format!("{} {}", french_day(day), FRENCH_MONTHS[day.month() as usize - 1].1),
         Lang::German => format!("{}. {}", day.day_of_month(), GERMAN_MONTHS[day.month() as usize - 1].1),
         Lang::Portuguese => {
             format!("{} de {}.", day.day_of_month(), &PORTUGUESE_MONTHS[day.month() as usize - 1][..3])
@@ -386,6 +407,10 @@ pub fn long_day(day: &glib::DateTime) -> String {
             format!("{}، {} {month} {}", ARABIC_WEEKDAYS[weekday], day.day_of_month(), day.year())
         }
         Lang::Chinese => format!("{}年{} {}", day.year(), short_day(day), CHINESE_WEEKDAYS[weekday]),
+        Lang::French => {
+            let month = FRENCH_MONTHS[day.month() as usize - 1].0;
+            format!("{} {} {month} {}", FRENCH_WEEKDAYS[weekday], french_day(day), day.year())
+        }
         Lang::German => {
             let month = GERMAN_MONTHS[day.month() as usize - 1].0;
             format!("{}, {}. {month} {}", GERMAN_WEEKDAYS[weekday], day.day_of_month(), day.year())
@@ -428,6 +453,7 @@ pub fn stamp(millis: i64) -> String {
         Lang::English => format!("{}, {} at {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::Arabic => format!("{} {}، {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::Chinese => format!("{}年{} {:02}:{:02}", at.year(), short_day(&at), at.hour(), at.minute()),
+        Lang::French => format!("{} {} à {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::German => format!("{} {} um {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute()),
         Lang::Portuguese => {
             format!("{} de {} às {:02}:{:02}", short_day(&at), at.year(), at.hour(), at.minute())
@@ -1389,6 +1415,16 @@ mod tests {
             assert_eq!(due_text("2020-05-01"), "1. Mai");
             assert_eq!(long_day(&at), "Montag, 28. Dezember 2026");
             assert_eq!(stamp(at.to_unix() * 1000), "28. Dez. 2026 um 14:05");
+        });
+    }
+
+    #[test]
+    fn french_dates_use_their_own_words_and_order() {
+        let at = glib::DateTime::from_local(2026, 12, 28, 14, 5, 0.0).unwrap();
+        shown_in(Lang::French, || {
+            assert_eq!(due_text("2020-05-01"), "1er mai");
+            assert_eq!(long_day(&at), "lundi 28 décembre 2026");
+            assert_eq!(stamp(at.to_unix() * 1000), "28 déc. 2026 à 14:05");
         });
     }
 

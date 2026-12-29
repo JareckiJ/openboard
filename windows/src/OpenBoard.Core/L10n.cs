@@ -34,6 +34,7 @@ public static class L10n
         new AppLanguageOption("ar", "العربية", true),
         new AppLanguageOption("de", "Deutsch", false),
         new AppLanguageOption("es", "Español", false),
+        new AppLanguageOption("fr", "Français", false),
         new AppLanguageOption("pt-BR", "Português (Brasil)", false),
         new AppLanguageOption("vi", "Tiếng Việt", false),
         new AppLanguageOption("uk", "Українська", false),
@@ -100,6 +101,7 @@ public static class L10n
         if (lower == "vi" || lower.StartsWith("vi-", StringComparison.Ordinal)) return "vi";
         if (lower == "uk" || lower.StartsWith("uk-", StringComparison.Ordinal)) return "uk";
         if (lower == "de" || lower.StartsWith("de-", StringComparison.Ordinal)) return "de";
+        if (lower == "fr" || lower.StartsWith("fr-", StringComparison.Ordinal)) return "fr";
         return "en";
     }
 
@@ -206,7 +208,7 @@ public static class L10n
         return string.Format(activeCulture, template, all);
     }
 
-    /// CLDR cardinal plural rules for supported languages (Arabic 6-form, Ukrainian 3-form, Chinese other only, the rest 2-form).
+    /// CLDR cardinal plural rules for supported languages (Arabic 6-form, Ukrainian 3-form, Chinese other only, French singular for 0 too, the rest 2-form).
     public static PluralCategory SelectPluralCategory(string twoLetterIso, long count)
     {
         var n = Math.Abs(count);
@@ -230,6 +232,7 @@ public static class L10n
                 _ => PluralCategory.Many,
             };
         }
+        if (twoLetterIso == "fr") return n <= 1 ? PluralCategory.One : PluralCategory.Other;
         if (twoLetterIso == "zh") return PluralCategory.Other;
         return n == 1 ? PluralCategory.One : PluralCategory.Other;
     }

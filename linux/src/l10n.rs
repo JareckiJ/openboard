@@ -10,6 +10,7 @@ use gtk4::glib;
 mod ar;
 mod de;
 mod es;
+mod fr;
 mod pt_br;
 mod uk;
 mod vi;
@@ -21,6 +22,7 @@ pub enum Lang {
     English,
     Arabic,
     Chinese,
+    French,
     German,
     Portuguese,
     Spanish,
@@ -30,7 +32,7 @@ pub enum Lang {
 
 type Table = &'static [(&'static str, &'static str)];
 
-const TABLES: [Table; 7] = [ar::AR, zh_hans::ZH_HANS, de::DE, pt_br::PT_BR, es::ES, uk::UK, vi::VI];
+const TABLES: [Table; 8] = [ar::AR, zh_hans::ZH_HANS, fr::FR, de::DE, pt_br::PT_BR, es::ES, uk::UK, vi::VI];
 
 /// Where a text is in each of `TABLES`.
 pub type Places = [usize; TABLES.len()];
@@ -40,6 +42,7 @@ pub const LANGUAGES: [(Lang, &str, &str); TABLES.len() + 1] = [
     (Lang::English, "en", "English"),
     (Lang::German, "de", "Deutsch"),
     (Lang::Spanish, "es", "Español"),
+    (Lang::French, "fr", "Français"),
     (Lang::Portuguese, "pt_BR", "Português (Brasil)"),
     (Lang::Vietnamese, "vi", "Tiếng Việt"),
     (Lang::Ukrainian, "uk", "Українська"),
@@ -102,6 +105,7 @@ fn detect<'a>(names: impl IntoIterator<Item = &'a str>) -> Lang {
             }
             Some("zh") => Some(Lang::Chinese),
             Some("de") => Some(Lang::German),
+            Some("fr") => Some(Lang::French),
             Some("en" | "C") => Some(Lang::English),
             _ => None,
         })
@@ -151,7 +155,7 @@ pub fn pick(english: &'static str, places: Places) -> &'static str {
 }
 
 /// The form of a counted text for `count`, which isn't 1. A language with several has them in one
-/// entry: Ukrainian's "for 21, 31|for 2 to 4, 22 to 24|for the rest", Arabic's "for 0|for 2|for 3 to 10,
+/// entry: French's "for 0|for the rest", Ukrainian's "for 21, 31|for 2 to 4, 22 to 24|for the rest", Arabic's "for 0|for 2|for 3 to 10,
 /// 103 to 110|for 11 to 99|for the rest".
 pub fn form(text: &'static str, count: u64) -> &'static str {
     let place = match lang() {
@@ -162,6 +166,7 @@ pub fn form(text: &'static str, count: u64) -> &'static str {
             (_, 11..=99) => 3,
             _ => 4,
         },
+        Lang::French => (count > 1) as usize,
         Lang::Ukrainian => match (count % 10, count % 100) {
             (_, 11..=14) => 2,
             (1, _) => 0,
@@ -327,6 +332,7 @@ pub mod tests {
             let table = TABLES[*lang as usize - 1];
             let forms = match lang {
                 Lang::Arabic => 5,
+                Lang::French => 2,
                 Lang::Ukrainian => 3,
                 _ => 1,
             };
