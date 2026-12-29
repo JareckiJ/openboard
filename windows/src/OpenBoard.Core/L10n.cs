@@ -33,6 +33,8 @@ public static class L10n
         new AppLanguageOption("en", "English", false),
         new AppLanguageOption("ar", "العربية", true),
         new AppLanguageOption("es", "Español", false),
+        new AppLanguageOption("pt-BR", "Português (Brasil)", false),
+        new AppLanguageOption("vi", "Tiếng Việt", false),
         new AppLanguageOption("zh-Hans", "简体中文", false),
     }.Where(option => option.Tag is SystemTag or "en" ||
         Manager.GetResourceSet(CultureInfo.GetCultureInfo(option.Tag), true, false) is not null).ToArray();
@@ -92,6 +94,8 @@ public static class L10n
         if (lower is "zh-cn" or "zh-sg" or "zh-hans" || lower.StartsWith("zh-hans-", StringComparison.Ordinal)) return "zh-Hans";
         if (lower == "ar" || lower.StartsWith("ar-", StringComparison.Ordinal)) return "ar";
         if (lower == "es" || lower.StartsWith("es-", StringComparison.Ordinal)) return "es";
+        if (lower == "pt" || lower.StartsWith("pt-", StringComparison.Ordinal)) return "pt-BR";
+        if (lower == "vi" || lower.StartsWith("vi-", StringComparison.Ordinal)) return "vi";
         return "en";
     }
 
@@ -146,11 +150,8 @@ public static class L10n
 
         activeCulture = tag switch
         {
-            PseudoLtrTag or PseudoRtlTag => EnglishCulture,
-            "ar" => CultureInfo.GetCultureInfo("ar"),
-            "zh-Hans" => CultureInfo.GetCultureInfo("zh-Hans"),
-            "es" => CultureInfo.GetCultureInfo("es"),
-            _ => EnglishCulture,
+            PseudoLtrTag or PseudoRtlTag or "en" => EnglishCulture,
+            _ => CultureInfo.GetCultureInfo(tag),
         };
 
         formatCulture = ForRegion(activeCulture, region ?? InitialRegion);
@@ -201,7 +202,7 @@ public static class L10n
         return string.Format(activeCulture, template, all);
     }
 
-    /// CLDR cardinal plural rules for supported languages (Arabic 6-form, English/Spanish 2-form, Chinese other only).
+    /// CLDR cardinal plural rules for supported languages (Arabic 6-form, Chinese other only, the rest 2-form).
     public static PluralCategory SelectPluralCategory(string twoLetterIso, long count)
     {
         var n = Math.Abs(count);

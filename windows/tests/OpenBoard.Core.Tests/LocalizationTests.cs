@@ -41,7 +41,7 @@ public class LocalizationTests : IDisposable
         var english = L10n.ReadResourceSet(CultureInfo.InvariantCulture);
         Assert.NotEmpty(english);
 
-        foreach (var tag in new[] { "ar", "es", "zh-Hans" })
+        foreach (var tag in new[] { "ar", "es", "zh-Hans", "pt-BR", "vi" })
         {
             var localized = L10n.ReadResourceSet(CultureInfo.GetCultureInfo(tag));
             Assert.Equal(Installed(tag), localized.Count > 0);
@@ -168,6 +168,21 @@ public class LocalizationTests : IDisposable
         Assert.Equal("ar", L10n.MatchLanguage("ar-SA"));
         Assert.Equal("es", L10n.MatchLanguage("es-ES"));
         Assert.Equal("en", L10n.ResolveTag("unknown"));
+    }
+
+    [Theory]
+    [InlineData("pt-BR", "pt-PT", "Cancelar", "13 dez")]
+    [InlineData("vi", "vi-VN", "Hủy", "13 thg 12")]
+    public void PortugueseAndVietnameseFollowWindowsAndShowTheirTexts(string tag, string region, string cancel, string date)
+    {
+        Assert.Contains(L10n.Supported, option => option.Tag == tag);
+        Assert.Equal(tag, L10n.ResolveTag("system", CultureInfo.GetCultureInfo(region)));
+        L10n.ApplySetting(tag, region: CultureInfo.GetCultureInfo("en-GB"));
+        Assert.Equal(tag, L10n.CurrentTag);
+        Assert.False(L10n.IsRtl);
+        Assert.Equal(cancel, L10n.Get("Common_Cancel"));
+        Assert.StartsWith(date, Day.ShortDate(new DateTime(DateTime.Today.Year, 12, 13)), StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(L10n.MissingKeys);
     }
 
     [Fact]
