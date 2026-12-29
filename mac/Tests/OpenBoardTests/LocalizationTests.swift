@@ -67,7 +67,7 @@ final class LocalizationTests: XCTestCase {
         let suite = "openboard-language-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let language = AppLanguage(defaults: defaults, domain: suite, available: ["vi", "Base", "en", "pt-BR"])
+        let language = AppLanguage(defaults: defaults, domain: suite, available: ["vi", "Base", "en", "pt-BR", "vi", "pt-BR"])
         XCTAssertEqual(language.available, ["en", "pt-BR", "vi"])
         XCTAssertEqual(language.available.map { AppLanguage.name(of: $0) }, ["English", "Português (Brasil)", "Tiếng Việt"])
         // The system's own list is in every settings object, and isn't a choice.

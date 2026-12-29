@@ -18,7 +18,8 @@ struct AppLanguage {
     init(defaults: UserDefaults, domain: String, available: [String] = Bundle.main.localizations) {
         self.defaults = defaults
         self.domain = domain
-        self.available = available.filter { $0 != "Base" }
+        // The bundle names a language twice when it has both a folder and a line in `CFBundleLocalizations`.
+        self.available = Set(available).filter { $0 != "Base" }
             .sorted { Self.name(of: $0).localizedStandardCompare(Self.name(of: $1)) == .orderedAscending }
     }
 
