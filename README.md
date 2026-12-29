@@ -84,7 +84,7 @@ where it is.
 
 | The whole app | CPU when idle | Memory when idle | Accounts to make |
 | --- | --- | --- | --- |
-| 5.9 MB | 0.05% | 46 MB | 0 |
+| 8.0 MB | 0.07% | 52 MB | 0 |
 
 Measured on a MacBook Air (M1, 16 GB) with sample data: the installed app (agent command included),
 then CPU and memory a minute after launch with the window open.
