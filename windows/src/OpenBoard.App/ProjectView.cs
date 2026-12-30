@@ -898,16 +898,20 @@ public sealed class ProjectView
     private FrameworkElement? LabelSummary()
     {
         if (Model.Labels.Count == 0) return null;
-        var labels = new FlowPanel { Spacing = 6 };
+        var rows = Ui.Column(6, Ui.Subtitle(L10n.Get("Tab_Labels")));
         foreach (var label in Model.Labels)
         {
-            var badge = OverviewLink(Ui.Row(7, Ui.Dot(Ui.Token(label.Color), 8), Ui.Caption(label.Name)),
-                $"progress-{label.Name}", label.Name, () => Model.ShowWorkItems(label: label));
-            badge.Background = Ui.SubtleSecondary;
-            badge.HorizontalAlignment = HorizontalAlignment.Left;
-            labels.Children.Add(badge);
+            var progress = Parts.Progress(Model.TasksWithLabel(label));
+            rows.Children.Add(OverviewLink(Ui.Column(5,
+                Ui.Columns("auto,*,auto",
+                    Ui.Dot(Ui.Token(label.Color), 8).Margin(0, 0, 8, 0),
+                    Ui.Text(label.Name, 14, wrap: true),
+                    Ui.Caption(L10n.Ltr($"{progress.Done}/{progress.Total}"), Ui.TextSecondary)),
+                Parts.ProgressBar(progress.Fraction, Ui.Solid(Ui.Token(label.Color)))),
+                $"progress-{label.Name}", $"{label.Name}, {L10n.Format("Project_CompleteRatio", progress.Done, progress.Total)}",
+                () => Model.ShowWorkItems(label: label)));
         }
-        return Ui.Card(Ui.Column(12, Ui.Subtitle(L10n.Get("Tab_Labels")), labels), 20, 12).Id("overview-labels", L10n.Get("Tab_Labels"));
+        return Ui.Card(rows, 20, 12).Id("overview-labels", L10n.Get("Tab_Labels"));
     }
 
     private static Button OverviewLink(FrameworkElement content, string id, string name, Action action)
