@@ -1,6 +1,6 @@
 /* Polish localization for OpenBoard (macOS). Keys are the English source strings. Counted texts are in Localizable.stringsdict. */
 " %@ is working on “%@”." = " %@ pracuje nad zadaniem „%@”.";
-" %u attached file couldn’t be found." = " Nie znaleziono załączonych plików: %u.";
+" %u attached file couldn’t be found." = " Nie znaleziono %u załączonego pliku.";
 " %u attached files couldn’t be found." = " Nie znaleziono załączonych plików: %u.";
 " Agents are working on %@ things." = " Elementy, nad którymi pracują agenci: %@.";
 " It tidies up outside OpenBoard first, which can take a few seconds." = " Najpierw posprząta po sobie poza OpenBoard, co może potrwać kilka sekund.";
