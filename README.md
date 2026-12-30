@@ -59,7 +59,7 @@ JSON export retains resolved commits; repository paths stay local to this machin
 - **Archive** work items: off the board and out of search, history kept, back in a click.
 - **Your data**: one SQLite file with your attachments beside it, export everything or one project as JSON (⇧⌘E, ⌥⌘E), import
 merged or replacing (⇧⌘I), and a daily backup with your attachments.
-- **Languages**: English, Brazilian Portuguese, Ukrainian, and Vietnamese; Windows also has Arabic,
+- **Languages**: English, Brazilian Portuguese, Polish, Ukrainian, and Vietnamese; Windows also has Arabic,
 Spanish, and Simplified Chinese. Follow the system or choose one in Settings.
 - **Settings**: light, dark, or system; accent color; card density and what cards show; ten app
 icons in black and white.
