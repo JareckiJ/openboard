@@ -123,7 +123,7 @@ Headline gaps:
 | Created/Completed timestamps in panel | ◐ Completed and Committed rows; Created only in History | ✅ Created, Updated, Completed | ◐ Created only |
 | New/Edit work-item sheet | ✅ 820pt; due date presets only (no calendar) | ◐ 820–900pt; due date presets only; no commit field | ◐ 520px create-only dialog (no edit mode); no labels or commit fields; free-text due; create-then-update in two steps, always at the lane end |
 | Ask before discarding unsaved edits in the sheet | ❌ Cancel and Esc discard at once | ✅ Save / Discard / Cancel on Cancel, Esc, or an outside click | ❌ Cancel and Esc close the create dialog at once |
-| New tasks take the board's module and label filters | ✅ sheet and inline field | ✅ sheet and inline field | ❌ a task added under a filter can drop out of view |
+| New tasks take the board's filters (module, label, type, priority) | ✅ sheet and inline field; Home's quick add takes its type and priority filters | ✅ sheet and inline field | ❌ a task added under a filter can drop out of view |
 | "Create more" (keep entering tasks) | ✅ | ✅ | ❌ |
 | Copy task ID | ✅ panel, menus (⌥⌘C for full commit hash) | ✅ panel and card menu | ✅ click the ID in the panel or use the card and row context menus |
 | Delete task with optional confirmation | ✅ setting "Ask before deleting" | ✅ same setting | ◐ always confirms; no setting |
